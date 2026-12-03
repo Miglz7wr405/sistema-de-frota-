@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-MZ"><head><meta charset="utf-8">
+<style>
+  /* ── valores editáveis ── */
+  :root { --primary:#1769E8; --navy:#10243D; --bg:#F5F7FA; --success:#16A36A; --danger:#DC2626; --wa:#25D366; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:var(--navy); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--navy); }
+  .scene { position:absolute; inset:0; opacity:0; }
+  .c { position:absolute; left:50%; transform:translate(-50%,-50%); } /* tudo relativo ao centro */
+  .title { position:absolute; left:50%; top:330px; width:940px; transform:translate(-50%,-50%); text-align:center; color:#fff; font-weight:800; font-size:76px; line-height:1.08; letter-spacing:-1.5px; }
+  .step { display:inline-block; background:var(--primary); color:#fff; font-size:40px; font-weight:800; border-radius:999px; padding:10px 30px; margin-bottom:22px; letter-spacing:0; }
+  .phone { position:absolute; left:50%; top:1180px; width:560px; height:1204px; transform:translate(-50%,-50%); border-radius:64px; background:#0B1625; padding:16px;
+           box-shadow:0 40px 90px rgba(0,0,0,.45), 0 0 0 3px rgba(255,255,255,.08) inset; }
+  .phone .scr { position:relative; width:100%; height:100%; border-radius:50px; overflow:hidden; background:#fff; }
+  .phone .scr img { position:absolute; left:0; top:0; width:100%; height:auto; transform-origin:50% 0; }
+  .finger { position:absolute; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.92); border:6px solid var(--primary); box-shadow:0 12px 30px rgba(0,0,0,.35); opacity:0; z-index:20; }
+  .ripple { position:absolute; width:120px; height:120px; border-radius:50%; border:8px solid #fff; opacity:0; z-index:19; }
+  .bubble { position:absolute; left:50%; transform:translate(-50%,-50%); background:#fff; color:var(--navy); font-weight:800; font-size:58px; padding:26px 44px; border-radius:40px; box-shadow:0 18px 40px rgba(0,0,0,.35); white-space:nowrap; opacity:0; }
+  .pill { position:absolute; left:50%; transform:translate(-50%,-50%); font-weight:800; font-size:54px; padding:22px 42px; border-radius:999px; white-space:nowrap; opacity:0; box-shadow:0 16px 36px rgba(0,0,0,.3); z-index:25; }
+  .logo { display:flex; align-items:center; gap:22px; color:#fff; font-weight:800; font-size:96px; letter-spacing:-2px; }
+  .logo .ic { width:130px; height:130px; border-radius:34px; background:var(--primary); display:grid; place-items:center; }
+  .logo .ic svg { width:80px; height:80px; }
+  .logo b { color:#7FB2FF; font-weight:800; }
+</style></head>
+<body><div id="stage">
+
+  <!-- 1. Atenção -->
+  <section class="scene" id="s1">
+    <img id="s1bg" src="assets/camiao.jpg" style="position:absolute;left:50%;top:50%;height:1920px;width:auto;transform:translate(-50%,-50%) scale(1.15);">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,36,61,.55) 0%,rgba(16,36,61,.25) 40%,rgba(16,36,61,.92) 100%)"></div>
+    <div class="c" id="s1t1" style="top:1260px;width:960px;text-align:center;color:#fff;font-weight:900;font-size:150px;letter-spacing:-4px;line-height:1">Motorista,</div>
+    <div class="c" id="s1t2" style="top:1420px;width:960px;text-align:center;color:#fff;font-weight:800;font-size:92px;letter-spacing:-2px">isto é para ti. <span style="color:#7FB2FF">👇</span></div>
+  </section>
+
+  <!-- 2. Problema -->
+  <section class="scene" id="s2">
+    <div class="c" id="s2phone" style="top:820px;width:300px;height:300px;border-radius:80px;background:var(--danger);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(220,38,38,.5)">
+      <svg viewBox="0 0 24 24" width="170" height="170" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+      <div id="s2count" style="position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#fff;color:var(--danger);font-size:66px;font-weight:900;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.3)">0</div>
+    </div>
+    <div class="bubble" id="b1" style="top:360px">O patrão liga 📞</div>
+    <div class="bubble" id="b2" style="top:520px">O cliente liga 📞</div>
+    <div class="bubble" id="b3" style="top:1180px">Onde estás?</div>
+    <div class="bubble" id="b4" style="top:1350px">Já chegaste?</div>
+    <div class="bubble" id="b5" style="top:1520px">Quanto falta?</div>
+  </section>
+
+  <!-- 3. PIN -->
+  <section class="scene" id="s3">
+    <div class="title" id="s3t"><span class="step">1</span><br>Abre o link<br>e mete o teu PIN</div>
+    <div class="pill" id="s3wa" style="top:620px;background:var(--wa);color:#fff">🔗 Link no WhatsApp</div>
+    <div class="phone" id="s3p"><div class="scr"><img src="assets/v-pin.png"></div>
+      <div class="finger" id="s3f"></div><div class="ripple" id="s3r"></div></div>
+  </section>
+
+  <!-- 4. Iniciar viagem -->
+  <section class="scene" id="s4">
+    <div class="title" id="s4t"><span class="step">2</span><br>Carrega em<br>Iniciar viagem</div>
+    <div class="phone" id="s4p"><div class="scr"><img src="assets/v-iniciar.png"><img id="s4b" src="assets/08-motorista-em-viagem.png" style="opacity:0"></div>
+      <div class="finger" id="s4f"></div><div class="ripple" id="s4r"></div></div>
+    <div class="pill" id="s4ok" style="top:1640px;background:var(--success);color:#fff">✓ O GPS liga sozinho</div>
+  </section>
+
+  <!-- 5. Voz dos distritos -->
+  <section class="scene" id="s5">
+    <div class="title" id="s5t"><span class="step">3</span><br>A app fala contigo<br>em cada distrito</div>
+    <div class="phone" id="s5p"><div class="scr"><img id="s5i" src="assets/08-motorista-em-viagem.png"></div></div>
+    <div class="pill" id="s5v" style="top:1120px;background:#fff;color:var(--navy);font-size:52px">🔊 «Chegou ao distrito<br>de Mocuba.»</div>
+  </section>
+
+  <!-- 6. Copiloto -->
+  <section class="scene" id="s6">
+    <div class="title" id="s6t"><span class="step">4</span><br>Pergunta se estás bem</div>
+    <div class="phone" id="s6p"><div class="scr"><img id="s6i" src="assets/v-copiloto.png"></div>
+      <div class="finger" id="s6f"></div><div class="ripple" id="s6r"></div></div>
+    <div class="pill" id="s6z" style="top:1660px;background:#F59E0B;color:var(--navy)">😴 Tens sono? Descansa.</div>
+  </section>
+
+  <!-- 7. Cliente -->
+  <section class="scene" id="s7">
+    <div class="title" id="s7t"><span class="step">5</span><br>O cliente vê o camião<br>pelo código</div>
+    <div class="phone" id="s7p"><div class="scr"><img id="s7i" src="assets/v-track.png"></div></div>
+    <div class="pill" id="s7code" style="top:640px;background:#fff;color:var(--navy);font-family:'DejaVu Sans Mono',monospace;letter-spacing:6px"><span id="s7txt"></span></div>
+    <div class="pill" id="s7no" style="top:1660px;background:var(--success);color:#fff">📵 Já ninguém te liga</div>
+  </section>
+
+  <!-- 8. Payoff -->
+  <section class="scene" id="s8" style="background:radial-gradient(circle at 50% 35%,#1C3D66 0%,#10243D 60%)">
+    <div class="c logo" id="s8logo" style="top:560px"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38A1 1 0 0 0 17.52 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span>insight<b>Frota</b></span></div>
+    <div class="c" id="s8a" style="top:860px;width:960px;text-align:center;color:#fff;font-weight:900;font-size:104px;letter-spacing:-3px;line-height:1.05">Só conduzes.</div>
+    <div class="c" id="s8b" style="top:1000px;width:960px;text-align:center;color:#7FE3B4;font-weight:800;font-size:76px;letter-spacing:-2px">A app faz o resto.</div>
+    <div class="c" id="s8cta" style="top:1330px;width:900px;text-align:center;background:#fff;border-radius:44px;padding:44px 30px;box-shadow:0 24px 60px rgba(0,0,0,.4)">
+      <div style="color:#64748B;font-size:46px;font-weight:700">Pede ao teu patrão</div>
+      <div style="color:var(--primary);font-size:70px;font-weight:900;letter-spacing:-1.5px;margin-top:10px">insightfrota.vercel.app</div>
+    </div>
+  </section>
+</div>
+
+<script src="node_modules/gsap/dist/gsap.min.js"></script>
+<script>
+  // Tempos (s) sincronizados com as palavras da narração (ElevenLabs, voz Afonso pt-PT). A partir de 23,9 s a narração está atrasada +1,3 s (clip real "Mocuba" às 22,95 s).
+  const T = { s1: 0, s2: 3.1, s3: 8.9, s4: 15.2, s5: 20.55, s6: 25.45, s7: 30.5, s8: 34.95, end: 45.5 };
+  const IN = 'back.out(1.6)', OUT = 'power2.in', SOFT = 'power2.inOut';
+  const tl = gsap.timeline({ paused: true });
+  const show = (id, at, dur = 0.35) => tl.to(id, { opacity: 1, duration: dur, ease: 'power1.out' }, at);
+  const hide = (id, at, dur = 0.3) => tl.to(id, { opacity: 0, duration: dur, ease: OUT }, at);
+  const pop = (id, at) => tl.fromTo(id, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: IN }, at);
+  const phoneIn = (id, at) => tl.fromTo(id, { y: 500, opacity: 0, rotate: 4 }, { y: 0, opacity: 1, rotate: 0, duration: 0.7, ease: 'back.out(1.2)' }, at);
+  const titleIn = (id, at) => tl.fromTo(id, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: IN }, at);
+  // dedo: chega em arco ao ponto (x,y em px css do ecrã 400×860 → telemóvel 528×1135), toca com "press", onda
+  const tap = (f, r, x, y, at) => {
+    const k = 528 / 400, px = x * k + 16 - 60, py = y * k + 16 - 60;
+    tl.fromTo(f, { left: px + 260, top: py + 300, opacity: 0, scale: 1 }, { opacity: 1, duration: 0.25 }, at)
+      .to(f, { left: px, duration: 0.6, ease: 'power2.out' }, at)
+      .to(f, { top: py, duration: 0.6, ease: 'power3.out' }, at)        // eixos com easings diferentes = arco
+      .to(f, { scale: 0.86, duration: 0.1, yoyo: true, repeat: 1 }, at + 0.62)
+      .fromTo(r, { left: px, top: py, opacity: 0.9, scale: 1 }, { opacity: 0, scale: 2.6, duration: 0.6, ease: 'power1.out' }, at + 0.66)
+      .to(f, { opacity: 0, duration: 0.3 }, at + 1.0);
+  };
+
+  // 1. Atenção
+  show('#s1', T.s1, 0.01);
+  tl.fromTo('#s1bg', { scale: 1.15 }, { scale: 1.0, duration: 3.4, ease: 'none' }, 0);
+  tl.fromTo('#s1t1', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: IN }, 0.05);
+  tl.fromTo('#s1t2', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: IN }, 0.85);
+  hide('#s1', T.s2 - 0.05, 0.3);
+
+  // 2. Problema: telemóvel a tocar, chamadas perdidas a subir, perguntas em cascata
+  show('#s2', T.s2 - 0.05, 0.3);
+  pop('#s2phone', T.s2 + 0.05);
+  tl.to('#s2phone', { rotate: 6, duration: 0.07, yoyo: true, repeat: 60, ease: 'sine.inOut' }, T.s2 + 0.5);
+  const cnt = { v: 0 }; tl.to(cnt, { v: 5, duration: 1.0, ease: 'power1.out', onUpdate: () => { document.getElementById('s2count').textContent = Math.round(cnt.v); } }, T.s2 + 0.3);
+  [['#b1', 3.3], ['#b2', 4.22], ['#b3', 5.12], ['#b4', 5.92], ['#b5', 6.8]].forEach(([id, at]) => tl.fromTo(id, { opacity: 0, scale: 0.5, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: IN }, at));
+  tl.to('#s2', { x: -60, duration: 0.4, ease: SOFT }, T.s3 - 0.45);
+  hide('#s2', T.s3 - 0.3);
+
+  // 3. PIN
+  show('#s3', T.s3 - 0.2, 0.25); titleIn('#s3t', T.s3);
+  tl.fromTo('#s3wa', { opacity: 0, x: -400 }, { opacity: 1, x: 0, duration: 0.5, ease: IN }, T.s3 + 1.9)
+    .to('#s3wa', { opacity: 0, y: -40, duration: 0.3, ease: OUT }, T.s3 + 3.2);
+  phoneIn('#s3p', T.s3 + 3.0);
+  tap('#s3f', '#s3r', 200, 277, T.s3 + 4.1); // botão "Entrar"
+  hide('#s3', T.s4 - 0.25);
+
+  // 4. Iniciar viagem → GPS ligado
+  show('#s4', T.s4 - 0.2, 0.25); titleIn('#s4t', T.s4); phoneIn('#s4p', T.s4 + 0.05);
+  tap('#s4f', '#s4r', 200, 762, T.s4 + 0.45); // "Iniciar viagem"
+  tl.to('#s4b', { opacity: 1, duration: 0.35 }, T.s4 + 1.25);
+  pop('#s4ok', T.s4 + 3.0);
+  hide('#s4', T.s5 - 0.25);
+
+  // 5. Voz dos distritos (o clip real toca às 19,5 s)
+  show('#s5', T.s5 - 0.2, 0.25); titleIn('#s5t', T.s5); phoneIn('#s5p', T.s5 + 0.05);
+  tl.fromTo('#s5i', { y: 0, scale: 1 }, { y: -260, scale: 1.12, duration: 4.0, ease: SOFT }, T.s5 + 0.6); // pan lento para o mapa
+  tl.fromTo('#s5v', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: IN }, 22.85)
+    .to('#s5v', { scale: 1.05, duration: 0.25, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 23.35);
+  hide('#s5', T.s6 - 0.25);
+
+  // 6. Copiloto: "Está aí?" → toca em "Estou aqui"
+  show('#s6', T.s6 - 0.2, 0.25); titleIn('#s6t', T.s6); phoneIn('#s6p', T.s6 + 0.05);
+  tl.fromTo('#s6i', { y: 0, scale: 1 }, { y: -120, scale: 1.08, duration: 1.2, ease: SOFT }, T.s6 + 0.5);
+  tap('#s6f', '#s6r', 200, 336, T.s6 + 1.4); // "Estou aqui ✓" (já com o zoom)
+  pop('#s6z', T.s6 + 2.1);
+  hide('#s6', T.s7 - 0.25);
+
+  // 7. Cliente vê pelo código (sem chamadas)
+  show('#s7', T.s7 - 0.2, 0.25); titleIn('#s7t', T.s7); phoneIn('#s7p', T.s7 + 0.05);
+  const code = 'FT-M7HG-PCC2'; const tc = { n: 0 };
+  tl.set('#s7code', { opacity: 1 }, T.s7 + 0.5)
+    .fromTo('#s7code', { scale: 0.7 }, { scale: 1, duration: 0.4, ease: IN }, T.s7 + 0.5)
+    .to(tc, { n: code.length, duration: 1.0, ease: 'none', onUpdate: () => { document.getElementById('s7txt').textContent = code.slice(0, Math.round(tc.n)); } }, T.s7 + 0.6);
+  tl.fromTo('#s7i', { y: 0 }, { y: -60, duration: 3.0, ease: SOFT }, T.s7 + 0.4);
+  pop('#s7no', T.s7 + 2.1);
+  hide('#s7', T.s8 - 0.25);
+
+  // 8. Payoff
+  show('#s8', T.s8 - 0.2, 0.3);
+  tl.fromTo('#s8logo', { opacity: 0, scale: 0.5, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'back.out(2)' }, T.s8);
+  tl.fromTo('#s8a', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, T.s8 + 1.75);
+  tl.fromTo('#s8b', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, T.s8 + 2.85);
+  tl.fromTo('#s8cta', { opacity: 0, y: 120, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: IN }, T.s8 + 4.2);
+  tl.to('#s8cta', { scale: 1.04, duration: 0.6, yoyo: true, repeat: 9, ease: 'sine.inOut' }, T.s8 + 4.9); // nada pára por completo
+  tl.to({}, { duration: 0.01 }, T.end);
+
+  window.__duration = T.end;
+  window.__seek = (t) => { tl.seek(t, false); };
+  window.__ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
+</script>
+</body></html>
