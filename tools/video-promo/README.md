@@ -16,3 +16,14 @@ Resultado: `docs/video/insightFrota-motoristas-vertical.mp4` (1080×1920, 60 fps
 - A narração é do ElevenLabs, voz "Afonso" (pt-PT), `eleven_multilingual_v2`. Os tempos das cenas estão em `T` no `index.html` e seguem as palavras da narração.
 - O clip "Chegou ao distrito de Mocuba" é a gravação real da app (voz Dinis).
 - Não aparece nenhuma chave nem nenhum ecrã da Plataforma.
+
+## Parte 2 (patrão, dentro da app) e vídeo completo
+- **Captura:** `bash scripts/promo-video.sh` cria `test-results/promo/`. É uma visita automática com rotas reais, mapa real e GPS emulado; grava os clips do motorista e do painel em movimento.
+- **Preparar `assets2/`:**
+  - os PNG de `test-results/promo`;
+  - `narracao2.mp3` (= `narracao2-afonso.mp3`);
+  - `mopeia-chegou.mp3`;
+  - `clips.js`, com as listas de frames, a janela e a velocidade da câmara rápida (ver o histórico da sessão).
+- **Render:** `node render2.cjs 60 parte2.mp4`.
+- **Juntar:** `ffmpeg -i insightFrota-motoristas-vertical.mp4 -i parte2.mp4 -filter_complex "[0:v][1:v]xfade=transition=fade:duration=0.5:offset=45.0[v];[0:a][1:a]acrossfade=d=0.5[a]" -map "[v]" -map "[a]" insightFrota-video-completo.mp4`
+- **Resultado:** `docs/video/insightFrota-video-completo.mp4` (1080×1920, 60 fps, 1 min 56 s). Os clips em movimento estão acelerados (5× e 7×), e o vídeo diz isso no selo "▶▶".
