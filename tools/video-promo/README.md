@@ -51,4 +51,9 @@ Ordem, seguindo a voz palavra a palavra (tempos da transcrição Scribe, que cus
 Tudo o que aparece são ecrãs e gravações reais (`bash scripts/promo-video.sh`). Foram cortados os "A carregar…" e os ecrãs vazios de transição. No mapa ao vivo e no painel usam-se capturas paradas, sem a velocidade do GPS simulado.
 - **Música (116 bpm) e efeitos:** `musica.py` com `BPM = 116.0` e `sfx.py`.
 - **Voz:** a narração em dois blocos (0,8 s e 45,5 s) com a voz real da app "Mopeia" no meio (43,3 s).
+- **Correções v5.1 (pedido do proprietário):**
+  - o slogan passou a "Tu conduzes, tu rastreias.", na voz e no ecrã;
+  - o vídeo já não fala nem mostra "empresa": a frase é "Começa assim: entras e crias a tua conta.".
+  - As duas frases novas estão em `narracao-v5.1-correcao-afonso.mp3` (uma só geração, 86 créditos) e substituem os trechos 15,45–19,75 s e 69,30–71,50 s da narração. "Cria a tua conta grátis." passou para os 75,05 s.
+  - No registo, o campo "Nome da empresa" foi tirado das imagens: a faixa de 78 px desse campo foi cortada e o resto do formulário subiu. Também se cortaram o trecho em que se escreve nesse campo e o "A carregar…" do painel.
 - **Render:** `node render-final.cjs`. A mistura de som está no comentário no fim do ficheiro.

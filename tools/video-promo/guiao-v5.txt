@@ -1,6 +1,6 @@
 Apresentamos o insightFrota: o sistema de GPS para monitorizar os teus camiões e as tuas viagens, em tempo real.
 Serve para saberes onde está cada camião, quanto falta para chegar, e controlar motoristas, alertas e custos. Tudo num só lugar.
-Começa assim: entras e crias a conta da tua empresa.
+Começa assim: entras e crias a tua conta.
 Registas o camião, com a matrícula. Depois, o motorista.
 E crias a viagem. O sistema calcula a distância pela estrada e mostra os distritos do percurso.
 O motorista abre a app no telemóvel, mete o PIN e carrega em Iniciar viagem. O GPS liga sozinho.
@@ -9,4 +9,4 @@ No painel, vês o camião a andar, ao vivo: onde está, quanto falta e a hora de
 Recebes alertas de paragens e atrasos, registas o combustível em meticais, e tens os relatórios prontos.
 Na entrega, o cliente assina no telemóvel do motorista.
 E por fim, o código da viagem: o teu cliente acompanha a carga com este código, sem criar conta.
-insightFrota. Tu conduzes, nós rastreamos. Cria a tua conta grátis.
+insightFrota. Tu conduzes, tu rastreias. Cria a tua conta grátis.

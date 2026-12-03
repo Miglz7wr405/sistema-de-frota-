@@ -85,7 +85,7 @@
     <div id="s17glow" style="position:absolute;left:540px;top:520px;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,rgba(23,105,232,.55) 0%,transparent 65%)"></div>
     <div class="logo" id="s17logo" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38A1 1 0 0 0 17.52 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span>insight<b>Frota</b></span></div>
     <div id="s17a" style="position:absolute;left:0;right:0;top:760px;text-align:center;color:#fff;font-weight:900;font-size:124px;letter-spacing:-5px;opacity:0">Tu conduzes.</div>
-    <div id="s17b" style="position:absolute;left:0;right:0;top:900px;text-align:center;color:#7FE3B4;font-weight:900;font-size:124px;letter-spacing:-5px;opacity:0">Nós rastreamos.</div>
+    <div id="s17b" style="position:absolute;left:0;right:0;top:900px;text-align:center;color:#7FE3B4;font-weight:900;font-size:124px;letter-spacing:-5px;opacity:0">Tu rastreias.</div>
     <div id="s17cta" style="position:absolute;left:90px;right:90px;top:1170px;background:#fff;border-radius:48px;padding:40px;display:flex;gap:36px;align-items:center;box-shadow:0 30px 80px rgba(0,0,0,.5);opacity:0">
       <img src="assets/qr.png" style="width:250px;height:250px;border-radius:16px">
       <div><div style="color:#5B6B80;font-size:42px;font-weight:700">Cria a tua conta grátis</div>
@@ -161,9 +161,9 @@
   tl.fromTo('#s17glow', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 1.2, ease: EXP }, T.s17 + 0.2).to('#s17glow', { scale: 1.1, duration: 1.2, yoyo: true, repeat: 5, ease: 'sine.inOut' }, T.s17 + 1.4);
   tl.fromTo('#s17logo', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)' }, 71.2);
   tl.fromTo('#s17a', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, 72.6);
-  tl.fromTo('#s17b', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, 73.5);
-  tl.fromTo('#s17cta', { opacity: 0, y: 160, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, 74.7);
-  tl.to('#s17cta', { scale: 1.03, duration: 0.6, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 75.5);
+  tl.fromTo('#s17b', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, 73.6);
+  tl.fromTo('#s17cta', { opacity: 0, y: 160, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, 75.0);
+  tl.to('#s17cta', { scale: 1.03, duration: 0.6, yoyo: true, repeat: 6, ease: 'sine.inOut' }, 75.8);
   tl.to({}, { duration: 0.01 }, T.end);
 
   const pickFrame = (c, t) => { const target = c.ws + (t - c.start) * c.speed; const fr = c.frames; let lo = 0, hi = fr.length - 1;
