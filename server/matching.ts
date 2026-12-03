@@ -46,7 +46,8 @@ const valhallaMatcher: Matcher = async (fixes) => {
 };
 
 // Só no E2E local (nunca na Vercel): sem internet para o Valhalla. Devolve a própria posição GPS e uma estrada de TESTE.
-const e2eMatcher: Matcher = async (fixes) => { const f = fixes[fixes.length - 1]!; return { lat: f.lat, lng: f.lng, roadName: 'EN-E2E (teste)', speedLimitKmh: 60, roadClass: 'test' }; };
+// (vídeo de demonstração: E2E_ROAD_NAME / E2E_ROAD_LIMIT dão o nome e o limite da estrada real da rota de teste)
+const e2eMatcher: Matcher = async (fixes) => { const f = fixes[fixes.length - 1]!; return { lat: f.lat, lng: f.lng, roadName: process.env.E2E_ROAD_NAME || 'EN-E2E (teste)', speedLimitKmh: Number(process.env.E2E_ROAD_LIMIT || 60), roadClass: 'test' }; };
 
 let override: Matcher | null = null;
 export const setMatcherForTests = (m: Matcher | null) => { override = m; };

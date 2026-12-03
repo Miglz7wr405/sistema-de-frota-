@@ -82,7 +82,7 @@ export function useDriverRuntime(me: Me | null, muted: boolean) {
 
   // Voz dos distritos (gravações do ElevenLabs; sem gravação, a voz do telemóvel)
   const player = useRef<ReturnType<typeof createDistrictPlayer> | null>(null);
-  if (!player.current) player.current = createDistrictPlayer((txt) => speak(txt), () => mutedRef.current);
+  if (!player.current) player.current = createDistrictPlayer((txt) => speak(txt), () => mutedRef.current, (txt) => setLastSpoken(txt));
   const districts = useRef<{ key: string; entries: RouteDistrict[]; said: Set<string> } | null>(null);
 
   // Modelo da rota: guardado localmente para funcionar sem rede (lacuna L6).

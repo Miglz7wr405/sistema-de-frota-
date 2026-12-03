@@ -54,7 +54,7 @@ export function districtEvents(entries: RouteDistrict[], km: number | null, said
 }
 
 /** Toca as frases por ordem: gravação do ElevenLabs se existir, senão a voz do telemóvel. */
-export function createDistrictPlayer(speak: (text: string) => boolean, isMuted: () => boolean) {
+export function createDistrictPlayer(speak: (text: string) => boolean, isMuted: () => boolean, onSay?: (text: string) => void) {
   const queue: DistrictEvent[] = [];
   const cache = new Map<string, string>();
   let busy = false;
@@ -66,6 +66,7 @@ export function createDistrictPlayer(speak: (text: string) => boolean, isMuted: 
     try {
       if (!isMuted()) {
         if (ev.clip) {
+          onSay?.(ev.text); // o texto também fica no ecrã (o motorista vê o que foi dito)
           const a = new Audio(cache.get(ev.clip) ?? ev.clip);
           await new Promise<void>((res) => { a.onended = () => res(); a.onerror = () => { speak(ev.text); res(); }; a.play().catch(() => { speak(ev.text); res(); }); });
         } else { speak(ev.text); await new Promise((r) => setTimeout(r, 3500)); }
