@@ -28,19 +28,29 @@ Resultado: `docs/video/insightFrota-motoristas-vertical.mp4` (1080×1920, 60 fps
 - **Juntar:** `ffmpeg -i insightFrota-motoristas-vertical.mp4 -i parte2.mp4 -filter_complex "[0:v][1:v]xfade=transition=fade:duration=0.5:offset=45.0[v];[0:a][1:a]acrossfade=d=0.5[a]" -map "[v]" -map "[a]" insightFrota-video-completo.mp4`
 - **Resultado:** `docs/video/insightFrota-video-completo.mp4` (1080×1920, 60 fps, 1 min 56 s). Os clips em movimento estão acelerados (5× e 7×), e o vídeo diz isso no selo "▶▶".
 
-## ANÚNCIO FINAL (v3, o que vale): `docs/video/insightFrota-anuncio.mp4`
-Anúncio comercial de 71 s, 1080×1920, 60 fps. A ordem é **gancho** ("Motorista. Patrão.") → **problema** (chamadas perdidas → "ACABOU.") → **motorista** (link e PIN → Iniciar → GPS ligado → voz dos distritos → "Cuida de ti") → **gestão** em montagem → **rastreamento por último** (ID da viagem → botão WhatsApp → mensagem com o código → o cliente vê sem conta → o patrão também → todos os camiões) → **um só final** com QR code.
-Para a v3 não se gastou nenhum crédito: a narração do Afonso (pt-PT) já gravada foi cortada pelas pausas e reordenada, e a música e os efeitos são gerados por código.
-1. **Capturas:** `bash scripts/promo-video.sh` (cria `test-results/promo/`).
-2. **`final/assets/`:**
-   - os PNG (`v-*` e `p*`);
-   - `camiao.jpg`;
-   - `bg-map.jpg` (mapa real desfocado);
-   - `qr.png` (insightfrota.vercel.app);
-   - `mopeia-chegou.mp3`;
-   - `clips.js` (frames, janela e velocidade de cada clip, mais `CFG` com os toques e o código).
-3. **Narração:** `voz3.wav`, as frases de `narracao-anuncio-afonso.mp3` postas na ordem nova. Os tempos estão em `T` no `final/index.html`.
-4. **Música e efeitos:**
-   - `python3 musica.py 71 musica3.wav`;
-   - `python3 sfx.py 71 sfx3.wav "w:3.2,w:10.9,w:14.85,w:19.35,w:26.85,w:30.85,w:37.6,w:42.05,w:49.75,w:54.95,w:58.15,i:9.75,i:18.0,i:37.45,i:58.85"`.
-5. **Render:** `node render-final.cjs` (gera `video3.mp4`). A mistura de som e a junção estão no comentário no fim do ficheiro: cada faixa entra com a duração completa (apad + atrim) antes do amix, para não haver buracos no som.
+## VÍDEO FINAL (v4, o que vale): `docs/video/insightFrota-anuncio.mp4`
+Vídeo de 88 s, 1080×1920, 60 fps, em duas partes, só com ecrãs reais. Não há conversas de WhatsApp desenhadas nem notificações inventadas, e não aparecem pagamentos nem chaves.
+1. **Parte 1 — publicidade para o motorista:**
+   - gancho;
+   - PIN → Iniciar viagem → GPS ligado;
+   - o camião a andar e a voz "Chegou ao distrito de Mopeia";
+   - o copiloto "Está aí?";
+   - a entrega com assinatura → "Concluída".
+2. **Parte 2 — o sistema por dentro:** gravações reais do painel a ser usado, com os toques visíveis:
+   - registar camião, motorista e viagem;
+   - a viagem ao vivo;
+   - o painel e o mapa ao vivo;
+   - os alertas;
+   - um abastecimento registado em MT;
+   - os relatórios.
+3. **Último:** a página real do cliente, que mete o código e acompanha sem conta. Depois, o final com o QR code.
+
+Não se gastou nenhum crédito: a voz é a do Afonso já gravada (frases cortadas pelas pausas) e a música e os efeitos são gerados por código.
+- **Capturas:** `bash scripts/promo-video.sh` gera `test-results/promo/`, com as gravações `g-*` e os clips `clip-*`.
+- **No `final/assets/clips.js`:**
+  - os loadings ("A carregar…") e o ecrã vazio após terminar a entrega foram cortados (o resto é a gravação tal como foi feita);
+  - o mapa ao vivo e o painel usam as capturas paradas, porque nas gravações aparecia a velocidade do GPS simulado (~150 km/h).
+- **Música e efeitos:**
+  - `python3 musica.py 88 musica4.wav`;
+  - `python3 sfx.py 88 sfx4.wav "w:3.2,w:9.0,w:17.3,w:22.0,i:7.6,w:28.3,i:28.9,w:30.7,w:34.6,w:39.2,w:46.2,w:52.4,w:56.6,w:58.8,w:63.8,w:67.0,w:75.0,i:75.6"`.
+- **Render:** `node render-final.cjs`. A mistura de som está no comentário no fim do ficheiro.
