@@ -18,7 +18,7 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
   await step('01-landing', async () => { await page.goto(B + '/'); await page.getByText('Criar conta grátis').first().waitFor(); });
   await step('01b-landing-telemovel', async () => {
     // página inicial no telemóvel: fotografia no topo, faixa do código que abre o acompanhamento, sem scroll lateral
-    const lp = await (await browser.newContext({ viewport: { width: 400, height: 860 } })).newPage();
+    const lp = await (await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: Number(process.env.E2E_DPR || 1) })).newPage();
     await lp.goto(B + '/'); await lp.getByText('Acompanhe a sua carga').waitFor(); await lp.waitForTimeout(800);
     await lp.screenshot({ path: SHOT + '01d-landing-telemovel.png', fullPage: true });
     const w = await lp.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
@@ -133,7 +133,7 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
     await page.getByText('Viagem iniciada').first().waitFor({ timeout: 10000 });
   });
   // Motorista
-  const dctx = await browser.newContext({ viewport: { width: 400, height: 860 }, geolocation: { latitude: -17.8775, longitude: 36.8902 }, permissions: ['geolocation'] });
+  const dctx = await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: Number(process.env.E2E_DPR || 1), geolocation: { latitude: -17.8775, longitude: 36.8902 }, permissions: ['geolocation'] });
   const dp = await dctx.newPage();
   dp.on('pageerror', (e) => errs.push(`[driver pageerror] ${e.message.slice(0, 300)}`));
   dp.on('console', (m) => { if (m.type() === 'error') errs.push(`[driver console] ${m.text().slice(0, 200)}`); });
@@ -141,8 +141,10 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
   await dstep('07-motorista-pin', async () => {
     await dp.goto(link.replace(/^https?:\/\/[^/]+/, B));
     await dp.getByLabel('Introduza o seu PIN').fill('4321');
+    if (process.env.E2E_VIDEO) await dp.screenshot({ path: SHOT + 'v-pin.png' });
     await dp.getByRole('button', { name: 'Entrar' }).click();
     // o consentimento está no ecrã do PIN: não há ecrã "Aceito"
+    if (process.env.E2E_VIDEO) { await dp.getByRole('button', { name: 'Iniciar viagem' }).waitFor(); await dp.waitForTimeout(600); await dp.screenshot({ path: SHOT + 'v-iniciar.png' }); }
     await dp.getByRole('button', { name: 'Iniciar viagem' }).click();
     if (await dp.getByRole('button', { name: 'Aceito' }).count()) throw new Error('ecrã de consentimento extra');
     await dp.getByText(/GPS a enviar|Sem sinal GPS/).first().waitFor({ timeout: 15000 });
@@ -164,6 +166,7 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
     await dp.getByTestId('copiloto-texto').getByText(/Está aí\?/).waitFor();
     await dp.getByTestId('copiloto-modo').getByText('Voz do telemóvel (sem Gemini)').waitFor();
     await dp.getByTestId('copiloto').screenshot({ path: SHOT + '08c-copiloto-esta-ai.png' });
+    if (process.env.E2E_VIDEO) { await dp.getByTestId('copiloto').evaluate((e) => e.scrollIntoView({ block: 'center' })); await dp.waitForTimeout(400); await dp.screenshot({ path: SHOT + 'v-copiloto.png' }); }
     await dp.getByTestId('copiloto-estou-aqui').click();
     await dp.getByTestId('copiloto-estou-aqui').waitFor({ state: 'detached', timeout: 15000 });
     await dp.evaluate(() => localStorage.setItem('if_assist_cycle', '600,600'));
@@ -210,9 +213,9 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
     shareLink = await page.locator('span.truncate').first().innerText();
   });
   console.log('share', shareLink);
-  const cp = await (await browser.newContext({ viewport: { width: 400, height: 860 } })).newPage();
+  const cp = await (await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: Number(process.env.E2E_DPR || 1) })).newPage();
   cp.on('pageerror', (e) => errs.push(`[track pageerror] ${e.message.slice(0, 300)}`));
-  try { await cp.goto(shareLink.replace(/^https?:\/\/[^/]+/, B)); await cp.waitForSelector('.maplibregl-canvas', { timeout: 15000 }); const box = await cp.locator('.maplibregl-canvas').boundingBox(); console.log('OK   11-track canvas', JSON.stringify(box)); } catch (e) { failures++; console.log('FAIL 11-track', e.message.split('\n')[0]); }
+  try { await cp.goto(shareLink.replace(/^https?:\/\/[^/]+/, B)); await cp.waitForSelector('.maplibregl-canvas', { timeout: 15000 }); const box = await cp.locator('.maplibregl-canvas').boundingBox(); console.log('OK   11-track canvas', JSON.stringify(box)); if (process.env.E2E_VIDEO) { await cp.waitForTimeout(5000); await cp.screenshot({ path: SHOT + 'v-track.png' }); } } catch (e) { failures++; console.log('FAIL 11-track', e.message.split('\n')[0]); }
   await cp.waitForTimeout(1500); await cp.screenshot({ path: SHOT + '11-track.png' });
   await step('11b-track-distrito', async () => {
     // página pública: distrito e província da última posição; camião sem etiqueta grande por cima dos nomes do mapa
@@ -228,7 +231,7 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
   });
   await step('12-mapa-ao-vivo', async () => { await page.goto(B + '/app/live-map'); await page.waitForSelector('.maplibregl-canvas'); await page.getByText('ADF 512 MP').first().waitFor(); });
   // 13 — "Testar com o meu telemóvel": tudo a partir do GPS (emulado aqui) do próprio telemóvel do dono
-  const tctx = await browser.newContext({ viewport: { width: 400, height: 860 }, storageState: await ctx.storageState(), geolocation: { latitude: -17.8600, longitude: 36.8800, accuracy: 9 }, permissions: ['geolocation'] });
+  const tctx = await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: Number(process.env.E2E_DPR || 1), storageState: await ctx.storageState(), geolocation: { latitude: -17.8600, longitude: 36.8800, accuracy: 9 }, permissions: ['geolocation'] });
   const tp = await tctx.newPage();
   tp.on('pageerror', (e) => errs.push(`[selftest pageerror] ${e.message.slice(0, 300)}`));
   const tstep = async (name, fn) => { try { const info = await fn(); console.log('OK  ', name, info ?? ''); } catch (e) { failures++; console.log('FAIL', name, e.message.split('\n')[0]); } await tp.screenshot({ path: SHOT + name + '.png' }); };
@@ -354,7 +357,7 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
     await tp.waitForURL(/\/driver\/?$/, { timeout: 20000 });
     await tp.getByText(/GPS a enviar/).first().waitFor({ timeout: 15000 });
     // fechar a app e abrir de novo (sessão nova): abre sozinho o ecrã do motorista com o GPS
-    const t2 = await (await browser.newContext({ viewport: { width: 400, height: 860 }, storageState: await tctx.storageState(), geolocation: { latitude: -17.86, longitude: 36.88, accuracy: 9 }, permissions: ['geolocation'] })).newPage();
+    const t2 = await (await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: Number(process.env.E2E_DPR || 1), storageState: await tctx.storageState(), geolocation: { latitude: -17.86, longitude: 36.88, accuracy: 9 }, permissions: ['geolocation'] })).newPage();
     await t2.goto(B + '/app/dashboard'); await t2.waitForURL(/\/driver\/?$/, { timeout: 20000 }); await t2.getByText(/GPS a enviar/).first().waitFor({ timeout: 15000 });
     await t2.close();
   });
