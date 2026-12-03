@@ -263,5 +263,6 @@ export function useDriverRuntime(me: Me | null, muted: boolean) {
     await sync();
   }, [sync]);
 
-  return { gps, queued, online, snap, speed, speedHist, road, pos, testMode, ownDriver: !!me?.ownDriver, reconnect, voiceReady, lastSpoken, speak, action, sync, route: engine.current?.model ?? null };
+  const isBusy = useCallback(() => !!player.current?.busy() || ('speechSynthesis' in window && speechSynthesis.speaking), []);
+  return { gps, queued, online, snap, speed, speedHist, road, pos, testMode, ownDriver: !!me?.ownDriver, reconnect, voiceReady, lastSpoken, speak, action, sync, isBusy, route: engine.current?.model ?? null };
 }

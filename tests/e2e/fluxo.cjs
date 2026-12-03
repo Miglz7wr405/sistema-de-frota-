@@ -152,8 +152,32 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
   for (let i = 1; i <= 6; i++) { await dctx.setGeolocation({ latitude: -17.8775 + i * 0.0012, longitude: 36.8902 - i * 0.0016, accuracy: 10 }); await dp.waitForTimeout(16000); }
   await dstep('08-motorista-em-viagem', async () => {
     await dp.getByText(/Falta para o destino/).waitFor();
-    // viagem REAL: sem botões de teste e sem "Falar"
-    for (const n of ['Falar', 'Mudar destino', 'Terminar teste', 'Voltar ao painel']) if (await dp.getByText(n, { exact: false }).count()) throw new Error(`"${n}" numa viagem real`);
+    // viagem REAL: sem botões de teste
+    for (const n of ['Mudar destino', 'Terminar teste', 'Voltar ao painel']) if (await dp.getByText(n, { exact: false }).count()) throw new Error(`"${n}" numa viagem real`);
+  });
+  await dstep('08c-copiloto-voz', async () => {
+    // copiloto por voz: sem chave Gemini → plano B (voz do telemóvel); relógio acelerado: "Está aí?" a cada 6 s
+    await dp.evaluate(() => localStorage.setItem('if_assist_cycle', '600,6'));
+    await dp.reload(); await dp.getByTestId('copiloto').waitFor({ timeout: 15000 });
+    await dp.mouse.click(200, 300); // o áudio só começa depois de um toque
+    await dp.getByTestId('copiloto-estou-aqui').waitFor({ timeout: 30000 });
+    await dp.getByTestId('copiloto-texto').getByText(/Está aí\?/).waitFor();
+    await dp.getByTestId('copiloto-modo').getByText('Voz do telemóvel (sem Gemini)').waitFor();
+    await dp.getByTestId('copiloto').screenshot({ path: SHOT + '08c-copiloto-esta-ai.png' });
+    await dp.getByTestId('copiloto-estou-aqui').click();
+    await dp.getByTestId('copiloto-estou-aqui').waitFor({ state: 'detached', timeout: 15000 });
+    await dp.evaluate(() => localStorage.setItem('if_assist_cycle', '600,600'));
+    await dp.reload(); await dp.getByTestId('copiloto').waitFor({ timeout: 15000 });
+    const q = dp.getByTestId('copiloto-pergunta').filter({ hasText: 'Quanto falta?' });
+    // (o service worker pode recarregar a página uma vez depois de atualizar: tenta de novo)
+    let answered = false;
+    for (let i = 0; i < 4 && !answered; i++) {
+      await q.first().click();
+      answered = await dp.getByTestId('copiloto-texto').getByText(/Faltam \d+ quilómetros|Não tenho essa informação/).waitFor({ timeout: 5000 }).then(() => true, () => false);
+    }
+    if (!answered) throw new Error('a pergunta rápida não teve resposta');
+    await dp.getByTestId('copiloto').scrollIntoViewIfNeeded(); await dp.getByTestId('copiloto').screenshot({ path: SHOT + '08c-copiloto-resposta.png' });
+    await dp.evaluate(() => localStorage.removeItem('if_assist_cycle'));
   });
   await step('09-detalhe-com-gps', async () => {
     await page.goto(tripUrl); await page.waitForSelector('.maplibregl-canvas'); await page.getByText(/percorridos/).first().waitFor({ timeout: 15000 });
@@ -228,10 +252,9 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
     await tp.getByText(/EN-E2E \(teste\)/).waitFor({ timeout: 15000 });
     const sp = await tp.locator('p.text-5xl').first().innerText();
     if (!/^\d+/.test(sp)) throw new Error('velocidade não mostrada: ' + sp);
-    // modo teste: "Voltar ao painel" e "Terminar teste"; sem "Falar"
+    // modo teste: "Voltar ao painel" e "Terminar teste" (o copiloto "Falar" existe em todas as viagens)
     await tp.getByText('Voltar ao painel').waitFor();
     await tp.getByRole('button', { name: 'Terminar teste' }).waitFor();
-    if (await tp.getByRole('button', { name: 'Falar' }).count()) throw new Error('botão "Falar" ainda existe');
     if (await tp.getByRole('button', { name: 'Despesa' }).count()) throw new Error('botão "Despesa" ainda existe');
     // esquema do percurso com o camião
     // primeiro o Mapa (por omissão), depois o Percurso

@@ -314,3 +314,28 @@ Se o alojamento escolhido não suportar proxy para um domínio externo, usa-se u
   - Continuam recusados à partida só o **mesmo código** e a **mesma imagem**.
   - O proprietário confere e carrega em "Anular — era burla": a viagem em curso é cancelada na hora e a empresa fica bloqueada.
   - Sem chave da IA, os pagamentos passam sem risco calculado ("Sem análise").
+
+## ADR-031 — Copiloto por voz do motorista com Gemini Live (2026-12-03)
+- **Pedido:** conversa falada no ecrã do motorista.
+  - De 5 em 5 min diz onde está e quanto falta.
+  - De 2 em 2 min pergunta "Está aí? Está com sono?".
+  - Responde a perguntas como "quanto falta para Caia?".
+  - O proprietário escolheu: microfone só quando é preciso, e só no ecrã do motorista.
+- **Arquitetura:**
+  - **Token:** a chave `GEMINI_API_KEY` fica no servidor. `POST /api/driver/assistant/token` (só o motorista com viagem em curso, com limite de pedidos) devolve um token efémero do Gemini Live (v1alpha): 1 uso, nova sessão em 2 min, válido 30 min.
+  - **Modelo:** `GEMINI_LIVE_MODEL`, ou escolhido automaticamente da lista de modelos da conta, de preferência um com áudio nativo. A voz é `GEMINI_LIVE_VOICE` (por omissão "Orus").
+  - **Telemóvel:** liga-se com o SDK oficial `@google/genai` (carregado à parte, fora da cache offline).
+    - Microfone em PCM 16 kHz, só nas janelas de escuta: ~10 s depois de perguntar, ou ao tocar em "Falar".
+    - Resposta em PCM 24 kHz.
+    - A sessão fecha 20 s depois da última conversa, para poupar dados.
+  - **Números só reais:** o modelo é obrigado a usar as ferramentas `estado_viagem` e `distancia_ate` (`src/driver/assistantTools.ts`), calculadas no telemóvel a partir do motor de progresso e da rota rodoviária. Sem dados → "não sei".
+  - **Agendador (`nextAction`/`afterCheckin`, com testes):**
+    - espera que os avisos dos distritos acabem;
+    - 2 perguntas sem resposta → alarme sonoro e o evento `motorista_sem_resposta` na linha do tempo da viagem;
+    - tocar em "Estou aqui ✓" conta como resposta.
+  - **Plano B automático** (sem chave, sem rede, limite ou erro): voz do telemóvel, reconhecimento de voz do navegador e respostas locais (`answer()`); perguntas rápidas em toques. Volta a tentar o Gemini 10 min depois.
+- ⚠️ DEPENDÊNCIA EXTERNA:
+  - `GEMINI_API_KEY` na Vercel;
+  - o plano grátis do Gemini Live tem limites de sessões e de minutos por dia;
+  - a voz pode ter sotaque brasileiro (o modelo é instruído a falar português de Moçambique/Portugal);
+  - o som, a latência e o reconhecimento só se validam num telemóvel real. Na Plataforma, o botão "Testar a chave Gemini" confirma a chave, o modelo e o token.

@@ -275,7 +275,7 @@ export default function TripDetail() {
               <Card title={t.trip.timeline} action={<Button size="sm" variant="ghost" onClick={loadReplay}>{t.trip.replay}</Button>}>
                 <ol className="space-y-3">{d.events.map((e) => (
                   <li key={e.id} className="flex gap-3 text-sm">
-                    <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${['desvio', 'ocorrencia', 'cancelamento'].includes(e.kind) ? 'bg-danger' : e.kind.startsWith('paragem') ? 'bg-warning' : e.kind === 'partida' ? 'bg-success' : 'bg-primary'}`} />
+                    <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${['desvio', 'ocorrencia', 'cancelamento', 'motorista_sem_resposta'].includes(e.kind) ? 'bg-danger' : e.kind.startsWith('paragem') ? 'bg-warning' : e.kind === 'partida' ? 'bg-success' : 'bg-primary'}`} />
                     <div><p className="font-medium">{t.trip.events[e.kind] ?? e.kind} {e.payload?.place ?? e.payload?.province ?? ''}{e.kind === 'paragem_fim' && e.payload?.minutes ? ` (${e.payload.minutes} min)` : ''}{e.kind === 'ocorrencia' ? `: ${t.driverApp.incidentKinds[e.payload?.kind] ?? ''}` : ''}{e.kind === 'nota' ? `: ${e.payload?.text}` : ''}</p>
                       <p className="text-xs text-muted">{formatDateTime(e.occurred_at)}{e.actor_name ? ` · ${e.actor_name}` : ''}</p></div>
                   </li>))}</ol>

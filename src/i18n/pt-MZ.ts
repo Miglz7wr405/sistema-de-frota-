@@ -211,7 +211,7 @@ export const t = {
       chegou_localidade: 'Chegou a', passou_localidade: 'Passou por', entrou_provincia: 'Entrou na província de', desvio: 'Desvio da rota',
       regressou_rota: 'Regressou à rota', paragem_inicio: 'Paragem', paragem_fim: 'Fim de paragem', ocorrencia: 'Ocorrência',
       entrega: 'Entrega confirmada', chegou_destino: 'Chegou ao destino', voltou_para_tras: 'Voltou para trás', nota: 'Nota',
-      chegada_ponto: 'Chegou ao ponto',
+      chegada_ponto: 'Chegou ao ponto', motorista_sem_resposta: 'Motorista não respondeu ao copiloto (possível sono)',
     } as Record<string, string>,
   },
   label: (l: Label | null): string => {
@@ -328,6 +328,7 @@ export const t = {
     aiOff: 'Análise por IA desligada (falta a chave GEMINI_API_KEY na Vercel): os comprovativos passam sem risco calculado. Só o mesmo código ou a mesma imagem são recusados.',
     aiHonesty: 'Vermelho = risco alto, amarelo = dúvida. Confira com o extrato do M-Pesa/e-Mola: se o dinheiro não entrou, carregue em "Anular — era burla". A viagem sai na hora (o GPS e o link do cliente param) e a empresa fica bloqueada.',
     aiRisk: (n: number) => `${n >= 70 ? 'Risco alto' : n >= 30 ? 'Dúvida' : 'Risco'} ${n}/100`, aiRead: 'Lido pela IA', aiSigns: 'Sinais de edição', aiNone: 'Sem análise da IA',
+    geminiTest: 'Testar a chave Gemini', geminiOk: (m: string) => `Gemini ligado ✓ — conversa por voz com o modelo ${m}.`, geminiBad: (e: string) => `Gemini com problema: ${e}`,
     revoke: 'Anular — era burla', revokeHelp: 'A viagem é cancelada (o cliente deixa de a acompanhar) e a empresa fica bloqueada para novas viagens.',
   },
   platform: { title: 'Plataforma', orgs: 'Organizações', setPlan: 'Alterar plano', support: 'Pedir acesso de suporte', reason: 'Motivo', hours: 'Horas' },
@@ -356,6 +357,19 @@ export const t = {
     voiceTest: 'Testar voz sem rede', voiceOk: 'Voz em português disponível neste aparelho.', voiceNone: 'Sem voz em português neste aparelho: os avisos aparecem só em texto.',
     mute: 'Silenciar avisos', unmute: 'Ativar avisos', moving: 'Em movimento: só o essencial.', expense: 'Despesa', arriveStop: 'Cheguei ao ponto',
     honesty: 'Atenção: com o ecrã bloqueado ou a app em segundo plano, o envio da localização pode parar.',
+  },
+  driverAssistant: {
+    title: 'Copiloto por voz', talk: 'Falar', talkHelp: 'Toque e pergunte, por exemplo: "quanto falta para Caia?"',
+    phases: { idle: 'Pronto', connecting: 'A ligar…', speaking: 'A falar…', listening: 'A ouvir…', thinking: 'A pensar…' } as Record<string, string>,
+    imHere: 'Estou aqui ✓', stop: 'Parar',
+    checkin: 'Está aí? Está tudo bem? Não está com sono?', thanks: 'Obrigado. Boa viagem, conduza com cuidado.',
+    alarm: 'Atenção! Não respondeu. Se estiver com sono, pare num lugar seguro e descanse.',
+    modeGemini: 'Voz Gemini', modeLocal: 'Voz do telemóvel (sem Gemini)', you: 'Você', ai: 'Copiloto',
+    quick: ['Quanto falta?', 'Próxima cidade?', 'Onde estou?', 'A que horas chego?'],
+    noGps: 'Ainda não tenho a posição do GPS na rota.',
+    status: (where: string | null, kmLeft: number | null, dest: string, next: { nome: string; km: number } | null, eta: string | null) =>
+      [where ? `Agora: ${where}.` : null, kmLeft != null ? `Faltam ${kmLeft} quilómetros para ${dest}.` : null,
+        next ? `A próxima localidade é ${next.nome}, a ${next.km} quilómetros.` : null, eta ? `Chegada prevista às ${eta}.` : null].filter(Boolean).join(' '),
   },
   voice: {
     arrivedDistrict: (n: string) => `Chegou ao distrito de ${n}.`, nearDistrict: (n: string) => `Falta pouco para chegar ao distrito de ${n}.`,

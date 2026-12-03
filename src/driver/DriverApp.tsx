@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Hash, Navigation, Pause, Play, Volume2, VolumeX, Route, MapPin } from 'lucide-react';
+import { CheckCircle2, Hash, Mic, Navigation, Pause, Play, Volume2, VolumeX, Route, MapPin, Square } from 'lucide-react';
 import { t } from '@/i18n/pt-MZ';
 import { formatAgo, formatDuration, formatKm, formatTime } from '@/lib/format';
 import { speedTrend } from '@/features/tracking/RouteStrip';
@@ -7,6 +7,7 @@ import { fileToUpload } from '@/lib/api/client';
 import { Button, Field, Input, Modal } from '@/components/ui';
 import { DriverRoute } from './DriverRoute';
 import { TOKEN_KEY, driverApi, getToken, useDriverRuntime, type Me } from './useDriverRuntime';
+import { useAssistant } from './useAssistant';
 
 export function DriverApp() {
   const [token, setToken] = useState(getToken());
@@ -79,6 +80,7 @@ function Consent({ onAccept }: { onAccept: () => void }) {
 function TripScreen({ me, setMe, reload }: { me: Me; setMe: (m: Me) => void; reload: () => void }) {
   const [muted, setMuted] = useState(localStorage.getItem('if_driver_muted') === '1');
   const rt = useDriverRuntime(me, muted);
+  const assistant = useAssistant(me, rt, muted);
   const [modal, setModal] = useState<'delivery' | 'voice' | null>(null);
   const trip = me.trip;
   const status = trip?.status;
@@ -136,7 +138,7 @@ function TripScreen({ me, setMe, reload }: { me: Me; setMe: (m: Me) => void; rel
                 {!etaOk && <p className="text-xs text-muted">{t.trip.etaUnavailable}</p>}</div>
             </div>
             {!rt.voiceReady && !muted && <p className="text-center text-sm text-muted">{t.driverApp.tapForVoice}</p>}
-            {rt.lastSpoken && <div className="rounded-2xl bg-primary-soft p-4"><p className="flex items-center gap-2 text-sm font-semibold text-primary"><Volume2 className="h-4 w-4" />{t.driverApp.assistant}</p><p className="mt-1 text-lg">"{rt.lastSpoken}"</p></div>}
+            <CopilotCard a={assistant} lastSpoken={rt.lastSpoken} moving={moving} muted={muted} />
             {moving ? <p className="text-center text-sm text-muted">{t.driverApp.moving}</p> : <>
               <div className="grid grid-cols-2 gap-3">
                 {status === 'em_viagem' ? <Button variant="secondary" size="lg" className="h-16" onClick={() => transition('pausada')}><Pause className="h-5 w-5" />{t.driverApp.pause}</Button>
@@ -286,6 +288,30 @@ function WhereNow({ rt, me }: { rt: ReturnType<typeof useDriverRuntime>; me: Me 
       {label && <p className="text-lg font-bold">📍 {t.driverApp.nowAt(label)}</p>}
       {dist && <p className="text-sm font-medium text-navy" data-testid="motorista-distrito">{t.track.district(dist.name, dist.province)}</p>}
       {lastPassed && <p className="text-sm text-muted">{t.driverApp.passedPlace(lastPassed)}</p>}
+    </div>
+  );
+}
+
+// Copiloto por voz (ADR-031): fala de 5 em 5 min onde está, pergunta de 2 em 2 min "Está aí?", e responde a perguntas.
+function CopilotCard({ a, lastSpoken, moving, muted }: { a: ReturnType<typeof useAssistant>; lastSpoken: string | null; moving: boolean; muted: boolean }) {
+  const A = t.driverAssistant;
+  const busy = a.phase !== 'idle';
+  const text = a.caption?.text ?? lastSpoken;
+  if (muted) return lastSpoken ? <div className="rounded-2xl bg-primary-soft p-4"><p className="text-lg">"{lastSpoken}"</p></div> : null;
+  return (
+    <div className="rounded-2xl bg-primary-soft p-4" data-testid="copiloto">
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Volume2 className="h-4 w-4" />{A.title}</p>
+        {a.mode && <span className="text-xs text-muted" data-testid="copiloto-modo">{a.mode === 'gemini' ? A.modeGemini : A.modeLocal}</span>}
+      </div>
+      {text && <p className="mt-1 text-lg" data-testid="copiloto-texto"><span className="text-sm text-muted">{a.caption?.who === 'driver' ? A.you : A.ai}: </span>"{text}"</p>}
+      {a.checking && <Button variant="success" size="lg" className="mt-3 h-16 w-full text-lg" onClick={a.imHere} data-testid="copiloto-estou-aqui">{A.imHere}</Button>}
+      <button type="button" onClick={a.talk} data-testid="copiloto-falar"
+        className={`mt-3 flex h-16 w-full items-center justify-center gap-3 rounded-2xl text-lg font-bold text-white shadow-sm ${a.phase === 'listening' ? 'animate-pulse bg-danger' : 'bg-primary'}`}>
+        {busy ? <Square className="h-6 w-6" /> : <Mic className="h-6 w-6" />}{busy ? A.phases[a.phase] : A.talk}</button>
+      {!busy && <p className="mt-1 text-center text-xs text-muted">{A.talkHelp}</p>}
+      {!moving && <div className="mt-3 flex flex-wrap gap-2">{A.quick.map((q) => (
+        <button key={q} type="button" onClick={() => a.quick(q)} className="rounded-full bg-white px-3 py-1.5 text-sm font-medium text-navy ring-1 ring-border" data-testid="copiloto-pergunta">{q}</button>))}</div>}
     </div>
   );
 }

@@ -611,6 +611,36 @@ d('chegada ao destino', () => {
   }, 30_000);
 });
 
+d('copiloto por voz (Gemini)', () => {
+  it('token só com viagem em curso; sem chave → 503 (o telemóvel usa o plano B); "não respondeu" fica na viagem; outra empresa não', async () => {
+    const veh = await call('POST', '/api/vehicles', A, { plate: 'VOZ 101 MP' });
+    const drv = await call('POST', '/api/drivers', A, { full_name: 'Vicente Voz', phone: '+258841110101' });
+    const trip = await call('POST', '/api/trips', A, { origin_place_id: ids.origin, destination_place_id: ids.dest, vehicle_id: veh.json.id, driver_id: drv.json.id });
+    const acc = await call('POST', `/api/drivers/${drv.json.id}/access`, A, { pin: '1357' });
+    const tok = (await call('POST', '/api/driver/session', {}, { token: acc.json.link.split('#')[1], pin: '1357' })).json.token;
+    await call('POST', '/api/driver/consent', { bearer: tok }, {});
+    delete process.env.GEMINI_API_KEY;
+    expect((await call('POST', '/api/driver/assistant/token', { bearer: tok })).json.error).toBe('sem_viagem_ativa');
+    expect((await call('POST', `/api/driver/trips/${trip.json.id}/transition`, { bearer: tok }, { to: 'em_viagem' })).status).toBe(200);
+    const noKey = await call('POST', '/api/driver/assistant/token', { bearer: tok });
+    expect(noKey.status).toBe(503); expect(noKey.json.error).toBe('assistente_indisponivel');
+    process.env.ASSISTANT_STUB = '1';
+    try { expect((await call('POST', '/api/driver/assistant/token', { bearer: tok })).json).toMatchObject({ token: 'stub-token', stub: true }); }
+    finally { delete process.env.ASSISTANT_STUB; }
+    expect((await call('POST', '/api/driver/assistant/token', A)).status).toBe(401); // membro não é motorista
+    // o motorista não respondeu duas vezes → evento na linha do tempo, visível ao escritório
+    expect((await call('POST', `/api/driver/trips/${trip.json.id}/alertness`, { bearer: tok }, { km: 12.5 })).status).toBe(201);
+    const det = await call('GET', `/api/trips/${trip.json.id}`, A);
+    expect(det.json.events.some((e: { kind: string }) => e.kind === 'motorista_sem_resposta')).toBe(true);
+    // a viagem de outra empresa → recusado pelo RLS
+    const tb = await call('POST', '/api/trips', B, { origin_place_id: ids.origin, destination_place_id: ids.dest });
+    expect((await call('POST', `/api/driver/trips/${tb.json.id}/alertness`, { bearer: tok }, {})).status).toBeGreaterThanOrEqual(400);
+    expect((await sys.query(`select count(*)::int n from trip_events where trip_id = $1 and kind = 'motorista_sem_resposta'`, [tb.json.id])).rows[0].n).toBe(0);
+    expect((await call('GET', '/api/platform/assistant/selftest', A)).status).toBe(403);
+    await call('POST', `/api/driver/trips/${trip.json.id}/transition`, { bearer: tok }, { to: 'concluida' });
+  });
+});
+
 d('viagens entre quaisquer províncias', () => {
   it('aceita uma viagem entre províncias diferentes e a viagem própria em curso é encontrada', async () => {
     // localidades de teste em províncias diferentes (Norte e Sul de teste)

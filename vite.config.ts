@@ -32,7 +32,7 @@ export default defineConfig({
         navigateFallbackAllowlist: [/^\/driver/],
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         // o leitor de comprovativos (~8 MB) só se descarrega no checkout, nunca na app do motorista
-        globIgnores: ['ocr/**'],
+        globIgnores: ['ocr/**', 'assets/web-*.js'], // 'web-*' = SDK do Gemini (@google/genai/web, carregado à parte): só serve com rede, fica fora da cache offline
         runtimeCaching: [
           {
             // Tiles e estilos do mapa: cache para funcionar no corredor sem rede.

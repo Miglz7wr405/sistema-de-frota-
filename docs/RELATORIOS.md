@@ -278,3 +278,23 @@ Não testado: GPS real com o ecrã bloqueado (limite do navegador), Maputo (sem 
 - Teste real com um comprovativo verdadeiro de 250 MT e com uma versão editada desse mesmo comprovativo.
 - **Revisão no mesmo dia (pedido do proprietário):** todos os comprovativos passam, com o risco a vermelho ou amarelo na Plataforma. "Anular — era burla" tira a viagem na hora.
   - **TESTADO:** E2E 17 — um comprovativo editado passa (risco 85/100 a vermelho); anular → viagem "Cancelada"; testes 82/82.
+
+## Relatório — Copiloto por voz do motorista (Gemini) (03/12)
+### Feito
+- **IMPLEMENTADO, não validado num telemóvel real:**
+  - conversa por voz com o Gemini Live;
+  - token efémero (a chave nunca vai para o telemóvel);
+  - ferramentas com km reais da rota;
+  - agendador de 2 e 5 min;
+  - alarme e evento "motorista não respondeu";
+  - botão "Testar a chave Gemini" na Plataforma.
+- **TESTADO (automático):**
+  - plano B sem chave: o "Está aí?" aparece, e "Estou aqui ✓" responde;
+  - pergunta rápida "Quanto falta?" → km reais;
+  - token: 409 sem viagem, 503 sem chave;
+  - evento na linha do tempo; outra empresa recusada.
+### Testes automáticos
+- 86/86 testes;
+- E2E: todos os passos, incluindo o 08c (copiloto).
+### ⚠️ Dependências externas pendentes
+- Chave `GEMINI_API_KEY` na Vercel e teste real no telemóvel (voz, sotaque, latência, limites do plano grátis).

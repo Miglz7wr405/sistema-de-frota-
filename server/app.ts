@@ -12,6 +12,7 @@ import './routes/ops.js';
 import './routes/costs.js';
 import './routes/platform.js';
 import './routes/payments.js';
+import './routes/assistant.js';
 export { dispatch } from './http.js';
 import './routes/admin.js';
 import './routes/selftest.js';

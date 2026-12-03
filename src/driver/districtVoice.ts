@@ -74,6 +74,8 @@ export function createDistrictPlayer(speak: (text: string) => boolean, isMuted: 
   };
   return {
     play(evs: DistrictEvent[]) { queue.push(...evs); void next(); },
+    /** Está a tocar (ou tem frases em fila)? O copiloto espera. */
+    busy: () => busy || queue.length > 0,
     /** Descarrega já as gravações dos distritos desta rota (continuam a tocar sem rede). */
     async prefetch(entries: RouteDistrict[]) {
       for (const d of entries) for (const k of ['chegou', 'falta'] as const) {

@@ -37,6 +37,7 @@ export function PaymentsPanel() {
           <p className={`flex items-start gap-2 text-sm font-medium ${d.aiConfigured ? 'text-success-text' : 'text-warning'}`} data-testid="ia-estado">
             {d.aiConfigured ? <ShieldCheck className="h-5 w-5 shrink-0" /> : <ShieldAlert className="h-5 w-5 shrink-0" />}{d.aiConfigured ? P.aiOn : P.aiOff}</p>
           <p className="mt-2 text-sm text-muted">{P.aiHonesty}</p>
+          <GeminiTest />
         </Card>
         <BillingForm d={d} />
         <Card title={P.title}>
@@ -87,6 +88,17 @@ export function PaymentsPanel() {
         </Modal>
       </div>
     )}</QueryState>
+  );
+}
+
+function GeminiTest() {
+  const q = useMutation({ mutationFn: () => api<{ ok: boolean; liveModel?: string; error?: string }>('/api/platform/assistant/selftest') });
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      <Button size="sm" variant="secondary" loading={q.isPending} onClick={() => q.mutate()} data-testid="testar-gemini">{P.geminiTest}</Button>
+      {q.data && <span className={`text-sm font-medium ${q.data.ok ? 'text-success-text' : 'text-danger'}`}>{q.data.ok ? P.geminiOk(q.data.liveModel ?? '') : P.geminiBad(q.data.error ?? '')}</span>}
+      {q.error && <span className="text-sm text-danger">{errorMessage(q.error)}</span>}
+    </div>
   );
 }
 

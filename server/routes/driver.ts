@@ -149,6 +149,17 @@ route('POST', '/api/driver/trips/:id/expenses', async (req, p) => {
 });
 
 // Registo dos avisos por voz tocados (prompt 8A.5). Idempotente.
+// Copiloto por voz (ADR-031): o motorista não respondeu duas vezes ao "Está aí?" → fica na linha do tempo da viagem (o escritório vê).
+route('POST', '/api/driver/trips/:id/alertness', async (req, p) => {
+  const d = await requireDriver(req);
+  await limitOr429(`alert:${d.driverId}`, 3600, 30);
+  const id = assertUuid(p.id);
+  const b = parse(z.object({ at: z.string().datetime({ offset: true }).optional(), km: z.number().nullable().optional() }), req.body ?? {});
+  await asDriver(d, (c) => c.query(`insert into trip_events (organization_id, trip_id, kind, occurred_at, actor_type, actor_id, payload)
+    values ($1, $2, 'motorista_sem_resposta', coalesce($3::timestamptz, now()), 'driver', $4, $5)`, [d.orgId, id, b.at ?? null, d.driverId, JSON.stringify({ km: b.km ?? null })]));
+  return ok({ ok: true }, 201);
+});
+
 route('POST', '/api/driver/trips/:id/voice', async (req, p) => {
   const d = await requireDriver(req);
   const b = parse(z.object({ items: z.array(z.object({ key: z.string().max(120), kind: z.string().max(40), text: z.string().max(300),
