@@ -28,15 +28,19 @@ Resultado: `docs/video/insightFrota-motoristas-vertical.mp4` (1080×1920, 60 fps
 - **Juntar:** `ffmpeg -i insightFrota-motoristas-vertical.mp4 -i parte2.mp4 -filter_complex "[0:v][1:v]xfade=transition=fade:duration=0.5:offset=45.0[v];[0:a][1:a]acrossfade=d=0.5[a]" -map "[v]" -map "[a]" insightFrota-video-completo.mp4`
 - **Resultado:** `docs/video/insightFrota-video-completo.mp4` (1080×1920, 60 fps, 1 min 56 s). Os clips em movimento estão acelerados (5× e 7×), e o vídeo diz isso no selo "▶▶".
 
-## ANÚNCIO FINAL (o que vale): `docs/video/insightFrota-anuncio.mp4`
-Um só anúncio de 73,5 s, na ordem: **motorista** (link e PIN → Iniciar viagem → voz dos distritos → "Está aí?" → ID da viagem) → **rastreamento** (cliente com o código, painel do patrão, mapa ao vivo) → **gestão** em montagem rápida → **um só final**.
+## ANÚNCIO FINAL (v3, o que vale): `docs/video/insightFrota-anuncio.mp4`
+Anúncio comercial de 71 s, 1080×1920, 60 fps. A ordem é **gancho** ("Motorista. Patrão.") → **problema** (chamadas perdidas → "ACABOU.") → **motorista** (link e PIN → Iniciar → GPS ligado → voz dos distritos → "Cuida de ti") → **gestão** em montagem → **rastreamento por último** (ID da viagem → botão WhatsApp → mensagem com o código → o cliente vê sem conta → o patrão também → todos os camiões) → **um só final** com QR code.
+Para a v3 não se gastou nenhum crédito: a narração do Afonso (pt-PT) já gravada foi cortada pelas pausas e reordenada, e a música e os efeitos são gerados por código.
 1. **Capturas:** `bash scripts/promo-video.sh` (cria `test-results/promo/`).
 2. **`final/assets/`:**
-   - os PNG;
+   - os PNG (`v-*` e `p*`);
    - `camiao.jpg`;
+   - `bg-map.jpg` (mapa real desfocado);
+   - `qr.png` (insightfrota.vercel.app);
    - `mopeia-chegou.mp3`;
    - `clips.js` (frames, janela e velocidade de cada clip, mais `CFG` com os toques e o código).
-3. **Narração:** `narracao-anuncio-afonso.mp3` (ElevenLabs, Afonso pt-PT).
-4. **Música:** `python3 musica.py 74 final/musica.wav` (composta por código; o plano grátis do ElevenLabs não gera música).
-5. **Render:** `node render-final.cjs 60 anuncio.mp4`.
-6. **Áudio:** fazê-lo à parte, como no histórico. Cada faixa é posta com a duração completa (apad + atrim) antes do amix, porque misturar faixas com atraso numa só passagem deixou um buraco no som.
+3. **Narração:** `voz3.wav`, as frases de `narracao-anuncio-afonso.mp3` postas na ordem nova. Os tempos estão em `T` no `final/index.html`.
+4. **Música e efeitos:**
+   - `python3 musica.py 71 musica3.wav`;
+   - `python3 sfx.py 71 sfx3.wav "w:3.2,w:10.9,w:14.85,w:19.35,w:26.85,w:30.85,w:37.6,w:42.05,w:49.75,w:54.95,w:58.15,i:9.75,i:18.0,i:37.45,i:58.85"`.
+5. **Render:** `node render-final.cjs` (gera `video3.mp4`). A mistura de som e a junção estão no comentário no fim do ficheiro: cada faixa entra com a duração completa (apad + atrim) antes do amix, para não haver buracos no som.
