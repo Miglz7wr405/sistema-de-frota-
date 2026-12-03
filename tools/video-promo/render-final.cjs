@@ -14,11 +14,11 @@ const fps = 60; const F = path.join(__dirname, 'final');
   }
   await b.close();
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', path.join(dir, 'f%05d.jpg'),
-    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '19', '-r', String(fps), path.join(F, 'video4.mp4')], { stdio: 'inherit' });
-  console.log('pronto video4.mp4');
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '19', '-r', String(fps), path.join(F, 'video5.mp4')], { stdio: 'inherit' });
+  console.log('pronto video5.mp4');
 })();
-// Mistura de som (v3): voz4.wav (narração reordenada) + musica4.wav (musica.py) com ducking + sfx4.wav (sfx.py), faixas em duração completa:
-// ffmpeg -i voz4.wav -i musica4.wav -i sfx4.wav -filter_complex "[0:a]apad=whole_dur=88,atrim=0:88,asplit=2[voz][key];
-//   [1:a]apad=whole_dur=88,atrim=0:88,volume=0.34[mus];[mus][key]sidechaincompress=threshold=0.02:ratio=7:attack=15:release=400[musd];
-//   [2:a]apad=whole_dur=88,atrim=0:88,volume=0.38[sfx];[voz][musd][sfx]amix=inputs=3:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=9[a]" -map "[a]" audio4.wav
-// ffmpeg -i video4.mp4 -i audio4.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart anuncio.mp4
+// Mistura de som (v3): voz5.wav (narração reordenada) + musica5.wav (musica.py) com ducking + sfx5.wav (sfx.py), faixas em duração completa:
+// ffmpeg -i voz5.wav -i musica5.wav -i sfx5.wav -filter_complex "[0:a]apad=whole_dur=80,atrim=0:80,asplit=2[voz][key];
+//   [1:a]apad=whole_dur=80,atrim=0:80,volume=0.34[mus];[mus][key]sidechaincompress=threshold=0.02:ratio=7:attack=15:release=400[musd];
+//   [2:a]apad=whole_dur=80,atrim=0:80,volume=0.38[sfx];[voz][musd][sfx]amix=inputs=3:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=9[a]" -map "[a]" audio5.wav
+// ffmpeg -i video5.mp4 -i audio5.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart anuncio.mp4

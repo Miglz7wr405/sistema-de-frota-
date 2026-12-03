@@ -28,29 +28,27 @@ Resultado: `docs/video/insightFrota-motoristas-vertical.mp4` (1080×1920, 60 fps
 - **Juntar:** `ffmpeg -i insightFrota-motoristas-vertical.mp4 -i parte2.mp4 -filter_complex "[0:v][1:v]xfade=transition=fade:duration=0.5:offset=45.0[v];[0:a][1:a]acrossfade=d=0.5[a]" -map "[v]" -map "[a]" insightFrota-video-completo.mp4`
 - **Resultado:** `docs/video/insightFrota-video-completo.mp4` (1080×1920, 60 fps, 1 min 56 s). Os clips em movimento estão acelerados (5× e 7×), e o vídeo diz isso no selo "▶▶".
 
-## VÍDEO FINAL (v4, o que vale): `docs/video/insightFrota-anuncio.mp4`
-Vídeo de 88 s, 1080×1920, 60 fps, em duas partes, só com ecrãs reais. Não há conversas de WhatsApp desenhadas nem notificações inventadas, e não aparecem pagamentos nem chaves.
-1. **Parte 1 — publicidade para o motorista:**
-   - gancho;
+## VÍDEO FINAL (v5, o que vale): `docs/video/insightFrota-anuncio.mp4`
+Vídeo **narrado** de 80 s, 1080×1920, 60 fps. A voz explica o sistema; não é só música. O guião está em `guiao-v5.txt` e a narração em `narracao-v5-afonso.mp3` (ElevenLabs, Afonso pt-PT, uma só geração, 1 035 créditos).
+Ordem, seguindo a voz palavra a palavra (tempos da transcrição Scribe, que custou 0 créditos):
+1. **Apresentação:** "Apresentamos o insightFrota: o sistema de GPS…", sobre o camião.
+2. **Para que serve:** onde está, quanto falta, motoristas, alertas, custos.
+3. **Dentro do sistema:**
+   - entrar e criar a conta;
+   - registar o camião e o motorista;
+   - criar a viagem (distância pela estrada, distritos).
+4. **App do motorista:**
    - PIN → Iniciar viagem → GPS ligado;
-   - o camião a andar e a voz "Chegou ao distrito de Mopeia";
-   - o copiloto "Está aí?";
-   - a entrega com assinatura → "Concluída".
-2. **Parte 2 — o sistema por dentro:** gravações reais do painel a ser usado, com os toques visíveis:
-   - registar camião, motorista e viagem;
-   - a viagem ao vivo;
-   - o painel e o mapa ao vivo;
-   - os alertas;
-   - um abastecimento registado em MT;
-   - os relatórios.
-3. **Último:** a página real do cliente, que mete o código e acompanha sem conta. Depois, o final com o QR code.
+   - aviso por distrito, com a voz real da app "Chegou ao distrito de Mopeia";
+   - "Está tudo bem?".
+5. **Painel:**
+   - o camião ao vivo;
+   - alertas, custos em MT e relatórios;
+   - entrega assinada.
+6. **No fim:** o código da viagem (ecrã do ID na app) e a página do cliente, que acompanha sem conta.
+7. **Final:** QR code.
 
-Não se gastou nenhum crédito: a voz é a do Afonso já gravada (frases cortadas pelas pausas) e a música e os efeitos são gerados por código.
-- **Capturas:** `bash scripts/promo-video.sh` gera `test-results/promo/`, com as gravações `g-*` e os clips `clip-*`.
-- **No `final/assets/clips.js`:**
-  - os loadings ("A carregar…") e o ecrã vazio após terminar a entrega foram cortados (o resto é a gravação tal como foi feita);
-  - o mapa ao vivo e o painel usam as capturas paradas, porque nas gravações aparecia a velocidade do GPS simulado (~150 km/h).
-- **Música e efeitos:**
-  - `python3 musica.py 88 musica4.wav`;
-  - `python3 sfx.py 88 sfx4.wav "w:3.2,w:9.0,w:17.3,w:22.0,i:7.6,w:28.3,i:28.9,w:30.7,w:34.6,w:39.2,w:46.2,w:52.4,w:56.6,w:58.8,w:63.8,w:67.0,w:75.0,i:75.6"`.
+Tudo o que aparece são ecrãs e gravações reais (`bash scripts/promo-video.sh`). Foram cortados os "A carregar…" e os ecrãs vazios de transição. No mapa ao vivo e no painel usam-se capturas paradas, sem a velocidade do GPS simulado.
+- **Música (116 bpm) e efeitos:** `musica.py` com `BPM = 116.0` e `sfx.py`.
+- **Voz:** a narração em dois blocos (0,8 s e 45,5 s) com a voz real da app "Mopeia" no meio (43,3 s).
 - **Render:** `node render-final.cjs`. A mistura de som está no comentário no fim do ficheiro.

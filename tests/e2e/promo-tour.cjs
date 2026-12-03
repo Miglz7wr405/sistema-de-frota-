@@ -45,11 +45,13 @@ async function recorder(page, name) {
   const api = (url, method = 'POST', body = {}) => p.evaluate(async ([u, m, b]) => { const r = await fetch(u, { method: m, headers: { 'content-type': 'application/json' }, body: m === 'GET' ? undefined : JSON.stringify(b) }); return r.json(); }, [url, method, body]);
 
   // 9. criar conta
-  await p.goto(B + '/register');
-  await p.getByLabel('Nome completo').fill('Carlos Mondlane'); await p.getByLabel('E-mail').fill(`patrao${Date.now()}@transportes.mz`);
-  await p.getByLabel('Palavra-passe').fill('segredo-123'); await p.getByLabel('Nome da empresa').fill('Transportes Zambeze');
+  await p.goto(B + '/register'); await p.waitForTimeout(1200);
+  const gReg = await recorder(p, 'g-registo'); await p.waitForTimeout(800);
+  await typeIn(p.getByLabel('Nome completo'), 'Carlos Mondlane'); await typeIn(p.getByLabel('E-mail'), 'carlos@transportes.mz');
+  await typeIn(p.getByLabel('Palavra-passe'), 'segredo-123'); await typeIn(p.getByLabel('Nome da empresa'), 'Transportes Zambeze');
   await p.waitForTimeout(300); await shot(p, 'p09-registo');
-  await p.getByRole('button', { name: 'Criar conta' }).click(); await p.waitForURL('**/app/dashboard');
+  await tapOn(p.getByRole('button', { name: 'Criar conta' })); await p.waitForURL('**/app/dashboard');
+  await p.waitForTimeout(2500); await gReg.stop();
 
   // 11. registar camião
   await p.goto(B + '/app/vehicles'); await p.waitForTimeout(1200);

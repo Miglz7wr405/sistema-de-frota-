@@ -40,177 +40,138 @@
   .wave i { display:block; width:14px; border-radius:7px; background:#7FB2FF; }
 </style></head>
 
-<style>
-  .ph { position:absolute; left:50%; top:1215px; width:560px; height:1204px; margin-left:-280px; margin-top:-602px; perspective:2000px; opacity:0; }
-  .badge.sp { right:26px; top:26px; }
-  .phone .badge { position:absolute; z-index:5; font-size:24px; padding:8px 16px; }
-  #part { position:absolute; inset:0; background:var(--navy); z-index:85; opacity:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#fff; }
-  #part .a { font-weight:800; font-size:64px; color:#7FB2FF; letter-spacing:6px; }
-  #part .b { font-weight:900; font-size:150px; line-height:.95; letter-spacing:-6px; margin-top:20px; }
-</style></head>
-<body><div id="stage">
-  <img id="bg" src="assets/bg-map.jpg"><div id="bgshade"></div>
-
-  <section class="scene" id="s1">
+<style>.ph { position:absolute; left:50%; top:1215px; width:560px; height:1204px; margin-left:-280px; margin-top:-602px; perspective:2000px; opacity:0; }
+.pill.live { background:rgba(8,20,37,.85); color:#fff; }</style></head>
+<body><div id="stage"><img id="bg" src="assets/bg-map.jpg"><div id="bgshade"></div>
+<section class="scene" id="s1">
     <img id="s1bg" src="assets/camiao.jpg" style="position:absolute;left:50%;top:50%;height:1920px;width:auto;transform:translate(-50%,-50%) scale(1.18);">
-    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,37,.35) 0%,rgba(8,20,37,.15) 40%,rgba(8,20,37,.96) 100%)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,37,.55) 0%,rgba(8,20,37,.25) 40%,rgba(8,20,37,.97) 100%)"></div>
     <div id="s1sweep" style="position:absolute;top:0;bottom:0;width:340px;left:-400px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg)"></div>
     <div class="bars" style="top:0"></div><div class="bars" style="bottom:0"></div>
-    <div id="s1a" style="position:absolute;left:0;right:0;top:1080px;text-align:center;color:#fff;font-weight:900;font-size:170px;letter-spacing:-6px;opacity:0">MOTORISTA.</div>
-    <div id="s1b" style="position:absolute;left:0;right:0;top:1250px;text-align:center;color:#6FA8FF;font-weight:900;font-size:170px;letter-spacing:-6px;opacity:0">PATRÃO.</div>
-    <div id="s1c" style="position:absolute;left:0;right:0;top:1460px;text-align:center;color:#fff;font-weight:700;font-size:66px;opacity:0">Isto é para vocês.</div>
+    <div class="logo" id="s1logo" style="position:absolute;left:540px;top:1060px;transform:translate(-50%,-50%);opacity:0" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38A1 1 0 0 0 17.52 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span>insight<b>Frota</b></span></div>
+    <div id="s1a" style="position:absolute;left:0;right:0;top:1200px;text-align:center;color:#fff;font-weight:900;font-size:96px;letter-spacing:-3px;opacity:0">Sistema de <span style="color:#6FA8FF">GPS</span></div>
+    <div id="s1b" style="position:absolute;left:0;right:0;top:1320px;text-align:center;color:#fff;font-weight:700;font-size:56px;opacity:0">para os teus camiões e viagens</div>
+    <div id="s1c" style="position:absolute;left:50%;top:1430px;transform:translateX(-50%);opacity:0" class="pill live" ><span class="live" style="display:inline-flex;align-items:center;gap:16px"><i style="width:22px;height:22px;border-radius:50%;background:#EF4444;display:inline-block;box-shadow:0 0 0 8px rgba(239,68,68,.3)"></i>em tempo real</span></div>
   </section>
-
-  <section class="scene" id="s2"><div class="hl" id="s2h">Entra.<br><em>Carrega. Pronto.</em></div>
-    <div class="ph" id="s2w"><div class="phone" id="s2p"><div class="scr"><img src="assets/v-pin.png"><img id="s2b" src="assets/v-iniciar.png" style="opacity:0"><img id="s2c" src="assets/v-em-viagem.png" style="opacity:0"></div><div class="finger" id="s2f"></div><div class="ripple" id="s2r"></div><div class="finger" id="s2f2"></div><div class="ripple" id="s2r2"></div></div></div>
+<section class="scene" id="s2"><div class="hl" id="s2h" style="top:260px">Para que<br><em>serve?</em></div><div class="ph" id="s2w"><div class="phone" id="s2p"><div class="scr"><img src="assets/p17-mapa-ao-vivo.png"></div></div></div>
+    <div class="pill" id="c1" style="top:640px;margin-left:-470px;background:#fff;color:var(--navy)">📍 Onde está</div>
+    <div class="pill" id="c2" style="top:640px;margin-left:30px;background:#fff;color:var(--navy)">⏱️ Quanto falta</div>
+    <div class="pill" id="c3" style="top:1580px;margin-left:-500px;background:var(--primary);color:#fff;font-size:44px">👷 Motoristas</div>
+    <div class="pill" id="c4" style="top:1580px;margin-left:-110px;background:var(--danger);color:#fff;font-size:44px">🔔 Alertas</div>
+    <div class="pill" id="c5" style="top:1580px;margin-left:220px;background:var(--success);color:#fff;font-size:44px">💰 Custos</div>
+    <div class="pill" id="c6" style="top:1740px;margin-left:-300px;background:#fff;color:var(--navy)">Tudo num só lugar.</div></section>
+<section class="scene" id="s3"><div class="hl" id="s3h" style="top:300px">Entra e<br><em>cria a conta.</em></div><div class="ph" id="s3w"><div class="phone" id="s3p"><div class="scr"><img id="c_reg"></div></div></div></section>
+<section class="scene" id="s4"><div class="hl" id="s4h" style="top:300px">Regista<br><em>o camião.</em></div><div class="ph" id="s4w"><div class="phone" id="s4p"><div class="scr"><img id="c_cam"></div></div></div></section>
+<section class="scene" id="s5"><div class="hl" id="s5h" style="top:300px">Depois,<br><em>o motorista.</em></div><div class="ph" id="s5w"><div class="phone" id="s5p"><div class="scr"><img id="c_mot"></div></div></div></section>
+<section class="scene" id="s6"><div class="hl" id="s6h" style="top:300px">Cria<br><em>a viagem.</em></div><div class="ph" id="s6w"><div class="phone" id="s6p"><div class="scr"><img id="c_via"></div></div></div><div class="pill" id="s6p2" style="top:1700px;margin-left:-380px;background:var(--primary);color:#fff;font-size:44px">🛣️ Distância pela estrada</div></section>
+<section class="scene" id="s7"><div class="hl" id="s7h" style="top:300px">A app do<br><em>motorista.</em></div><div class="ph" id="s7w"><div class="phone" id="s7p"><div class="scr"><img src="assets/v-pin.png"><img id="s7b" src="assets/v-iniciar.png" style="opacity:0"><img id="s7c" src="assets/v-em-viagem.png" style="opacity:0"></div><div class="finger" id="s7f"></div><div class="ripple" id="s7r"></div><div class="finger" id="s7f2"></div><div class="ripple" id="s7r2"></div></div></div>
     <div id="radar" style="position:absolute;left:540px;top:1700px;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:8px solid var(--success);opacity:0"></div>
-    <div class="pill" id="s2ok" style="top:1700px;margin-left:-280px;background:var(--success);color:#fff;margin-top:-50px">📡 GPS LIGADO</div></section>
-
-  <section class="scene" id="s3"><div class="hl" id="s3h" style="top:250px">Fala<br><em>contigo.</em></div>
-    <div class="clip" id="c_drv_box" style="top:470px;height:1175px"><img class="f" id="c_drv"><span class="badge live" style="left:26px;top:26px"><i></i>AO VIVO</span><span class="badge sp">▶▶ 5×</span></div>
-    <div class="pill" id="s3v" style="top:1700px;margin-left:-430px;background:#fff;color:var(--navy);font-size:50px">🔊 «Chegou ao distrito de Mopeia.»</div>
-    <div class="wave" id="s3w" style="left:440px;top:1790px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
-
-  <section class="scene" id="s4"><div class="hl" id="s4h">Cuida<br><em>de ti.</em></div>
-    <div class="ph" id="s4w"><div class="phone" id="s4p"><div class="scr"><img src="assets/v-copiloto.png"></div><div class="finger" id="s4f"></div><div class="ripple" id="s4r"></div></div></div>
-    <div class="pill" id="s4z" style="top:1700px;margin-left:-330px;background:var(--amber);color:var(--navy)">😴 Tens sono? Descansa.</div></section>
-
-  <section class="scene" id="s5"><div class="hl" id="s5h">Entrega<br><em>com assinatura.</em></div>
-    <div class="ph" id="s5w"><div class="phone" id="s5p"><div class="scr"><img id="c_ent"></div></div></div>
-    <div class="pill" id="s5ok" style="top:1690px;margin-left:-200px;background:var(--success);color:#fff">✅ Entregue.</div></section>
-
-  <div id="part"><div class="a" id="pa">AGORA, O PATRÃO</div><div class="b" id="pb">O SISTEMA<br>POR DENTRO.</div></div>
-
-  <section class="scene" id="s7"><div class="hl" id="s7h">Regista<br><em>o camião.</em></div>
-    <div class="ph" id="s7w"><div class="phone" id="s7p"><div class="scr"><img id="c_cam"></div></div></div></section>
-  <section class="scene" id="s8"><div class="hl" id="s8h">O<br><em>motorista.</em></div>
-    <div class="ph" id="s8w"><div class="phone" id="s8p"><div class="scr"><img id="c_mot"></div></div></div></section>
-  <section class="scene" id="s9"><div class="hl" id="s9h">Cria<br><em>a viagem.</em></div>
-    <div class="ph" id="s9w"><div class="phone" id="s9p"><div class="scr"><img id="c_via"><span class="badge" style="right:18px;top:120px">▶▶ 2×</span></div></div></div></section>
-
-  <section class="scene" id="s10"><div class="hl" id="s10h" style="top:270px">Vê tudo<br><em>ao vivo.</em></div>
-    <div class="sub" id="s10s" style="top:470px">Onde está · quanto falta · chegada</div>
-    <div class="clip" id="c_pan_box" style="top:640px;height:682px"><img class="f" id="c_pan"><span class="badge live" style="left:26px;top:26px"><i></i>AO VIVO</span><span class="badge sp">▶▶ 6×</span></div></section>
-
-  <section class="scene" id="s11"><div class="hl" id="s11h">O teu<br><em>painel.</em></div>
-    <div class="ph" id="s11w"><div class="phone" id="s11p"><div class="scr"><img id="s11i" src="assets/p10-painel.png"><img id="s11j" src="assets/p17-mapa-ao-vivo.png" style="opacity:0"></div></div></div></section>
-  <div class="hl" id="s11h2" style="opacity:0;z-index:60">Todos os<br><em>camiões.</em></div>
-
-  <section class="scene" id="s12"><div class="hl" id="s12h">Alertas<br><em>na hora.</em></div>
-    <div class="ph" id="s12w"><div class="phone" id="s12p"><div class="scr"><img id="c_ale"></div></div></div></section>
-  <section class="scene" id="s13"><div class="hl" id="s13h">Custos<br><em>em meticais.</em></div>
-    <div class="ph" id="s13w"><div class="phone" id="s13p"><div class="scr"><img id="c_cus"></div></div></div></section>
-  <section class="scene" id="s14"><div class="hl" id="s14h">Relatórios<br><em>prontos.</em></div>
-    <div class="ph" id="s14w"><div class="phone" id="s14p"><div class="scr"><img id="c_rel"></div></div></div></section>
-
-  <section class="scene" id="s15"><div class="hl" id="s15h" style="top:250px">E o cliente<br><em>acompanha.</em></div>
-    <div class="sub" id="s15s" style="top:440px">Com o código da viagem. Sem criar conta.</div>
-    <div class="ph" id="s15w"><div class="phone" id="s15p"><div class="scr"><img src="assets/v-track-codigo.png"></div></div></div>
-    <div class="clip" id="c_cli_box" style="top:540px;height:1060px;opacity:0"><img class="f" id="c_cli"><span class="badge live" style="left:26px;top:26px"><i></i>AO VIVO</span><span class="badge sp">▶▶ 6×</span></div></section>
-
-  <section class="scene" id="s16">
-    <div id="s16glow" style="position:absolute;left:540px;top:520px;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,rgba(23,105,232,.55) 0%,transparent 65%)"></div>
-    <div class="logo" id="s16logo" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38A1 1 0 0 0 17.52 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span>insight<b>Frota</b></span></div>
-    <div id="s16a" style="position:absolute;left:0;right:0;top:760px;text-align:center;color:#fff;font-weight:900;font-size:124px;letter-spacing:-5px;opacity:0">Tu conduzes.</div>
-    <div id="s16b" style="position:absolute;left:0;right:0;top:900px;text-align:center;color:#7FE3B4;font-weight:900;font-size:124px;letter-spacing:-5px;opacity:0">Nós rastreamos.</div>
-    <div id="s16cta" style="position:absolute;left:90px;right:90px;top:1170px;background:#fff;border-radius:48px;padding:40px;display:flex;gap:36px;align-items:center;box-shadow:0 30px 80px rgba(0,0,0,.5);opacity:0">
+    <div class="pill" id="s7ok" style="top:1700px;margin-left:-280px;background:var(--success);color:#fff;margin-top:-50px">📡 GPS LIGADO</div></section>
+<section class="scene" id="s8"><div class="hl" id="s8h" style="top:250px">Avisa em<br><em>cada distrito.</em></div>
+    <div class="clip" id="c_drv_box" style="top:470px;height:1175px"><img class="f" id="c_drv"><span class="badge live" style="left:26px;top:26px"><i></i>AO VIVO</span><span class="badge" style="right:26px;top:26px">▶▶ 5×</span></div>
+    <div class="pill" id="s8v" style="top:1700px;margin-left:-430px;background:#fff;color:var(--navy);font-size:50px">🔊 «Chegou ao distrito de Mopeia.»</div>
+    <div class="wave" id="s8w" style="left:440px;top:1790px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
+<section class="scene" id="s9"><div class="hl" id="s9h" style="top:300px">Está tudo<br><em>bem?</em></div><div class="ph" id="s9w"><div class="phone" id="s9p"><div class="scr"><img src="assets/v-copiloto.png"></div><div class="finger" id="s9f"></div><div class="ripple" id="s9r"></div></div></div></section>
+<section class="scene" id="s10"><div class="hl" id="s10h" style="top:270px">Vês tudo<br><em>ao vivo.</em></div><div class="sub" id="s10s" style="top:470px">Onde está · quanto falta · chegada</div>
+    <div class="clip" id="c_pan_box" style="top:640px;height:682px"><img class="f" id="c_pan"><span class="badge live" style="left:26px;top:26px"><i></i>AO VIVO</span><span class="badge" style="right:26px;top:26px">▶▶ 6×</span></div></section>
+<section class="scene" id="s11"><div class="hl" id="s11h" style="top:300px">Alertas<br><em>na hora.</em></div><div class="ph" id="s11w"><div class="phone" id="s11p"><div class="scr"><img id="c_ale"></div></div></div></section>
+<section class="scene" id="s12"><div class="hl" id="s12h" style="top:300px">Custos<br><em>em meticais.</em></div><div class="ph" id="s12w"><div class="phone" id="s12p"><div class="scr"><img id="c_cus"></div></div></div></section>
+<section class="scene" id="s13"><div class="hl" id="s13h" style="top:300px">Relatórios<br><em>prontos.</em></div><div class="ph" id="s13w"><div class="phone" id="s13p"><div class="scr"><img id="c_rel"></div></div></div></section>
+<section class="scene" id="s14"><div class="hl" id="s14h" style="top:300px">Entrega<br><em>assinada.</em></div><div class="ph" id="s14w"><div class="phone" id="s14p"><div class="scr"><img id="c_ent"></div></div></div><div class="pill" id="s14ok" style="top:1690px;margin-left:-200px;background:var(--success);color:#fff">✅ Entregue.</div></section>
+<section class="scene" id="s15"><div class="hl" id="s15h" style="top:300px">O código<br><em>da viagem.</em></div><div class="ph" id="s15w"><div class="phone" id="s15p"><div class="scr"><img id="s15i" src="assets/v-id.png"></div><div id="s15hi" style="position:absolute;left:33px;width:494px;top:851px;height:242px;border-radius:24px;border:6px solid var(--success);box-shadow:0 0 40px rgba(22,163,106,.6);opacity:0"></div></div></div></section>
+<section class="scene" id="s16"><div class="hl" id="s16h" style="top:250px">O cliente<br><em>acompanha.</em></div><div class="sub" id="s16s" style="top:440px">Com o código. Sem criar conta.</div><div class="ph" id="s16w"><div class="phone" id="s16p"><div class="scr"><img src="assets/v-track-codigo.png"></div></div></div>
+    <div class="clip" id="c_cli_box" style="top:540px;height:1060px;opacity:0"><img class="f" id="c_cli"><span class="badge live" style="left:26px;top:26px"><i></i>AO VIVO</span><span class="badge" style="right:26px;top:26px">▶▶ 6×</span></div></section>
+<section class="scene" id="s17">
+    <div id="s17glow" style="position:absolute;left:540px;top:520px;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,rgba(23,105,232,.55) 0%,transparent 65%)"></div>
+    <div class="logo" id="s17logo" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38A1 1 0 0 0 17.52 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span>insight<b>Frota</b></span></div>
+    <div id="s17a" style="position:absolute;left:0;right:0;top:760px;text-align:center;color:#fff;font-weight:900;font-size:124px;letter-spacing:-5px;opacity:0">Tu conduzes.</div>
+    <div id="s17b" style="position:absolute;left:0;right:0;top:900px;text-align:center;color:#7FE3B4;font-weight:900;font-size:124px;letter-spacing:-5px;opacity:0">Nós rastreamos.</div>
+    <div id="s17cta" style="position:absolute;left:90px;right:90px;top:1170px;background:#fff;border-radius:48px;padding:40px;display:flex;gap:36px;align-items:center;box-shadow:0 30px 80px rgba(0,0,0,.5);opacity:0">
       <img src="assets/qr.png" style="width:250px;height:250px;border-radius:16px">
       <div><div style="color:#5B6B80;font-size:42px;font-weight:700">Cria a tua conta grátis</div>
-        <div style="color:var(--primary);font-size:56px;font-weight:900;letter-spacing:-1.5px;margin-top:8px;line-height:1.05">insightfrota<br>.vercel.app</div></div></div>
-  </section>
-
-  <div class="wipe" id="w1" style="background:linear-gradient(90deg,#1769E8,#0E4FB8)"></div>
-  <div class="wipe" id="w2" style="background:linear-gradient(90deg,#16A36A,#0B7A4E)"></div>
+        <div style="color:var(--primary);font-size:56px;font-weight:900;letter-spacing:-1.5px;margin-top:8px;line-height:1.05">insightfrota<br>.vercel.app</div></div></div></section>
+<div class="wipe" id="w1" style="background:linear-gradient(90deg,#1769E8,#0E4FB8)"></div>
+<div class="wipe" id="w2" style="background:linear-gradient(90deg,#16A36A,#0B7A4E)"></div>
 </div>
 <script src="../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="assets/clips.js"></script>
 <script>
-  const T = { s1: 0, s2: 3.6, s3: 9.4, s4: 17.6, s5: 22.4, part: 28.6, s7: 31.0, s8: 35.0, s9: 39.6, s10: 46.6, s11: 52.8, s12: 57.0, s13: 59.2, s14: 64.2, s15: 67.4, s16: 75.4, end: 88.0 };
-  const IN = 'back.out(1.7)', OUT = 'power2.in', SOFT = 'power2.inOut', EXP = 'expo.out';
+  const T = { s1: 0, s2: 8.0, s3: 16.3, s4: 20.6, s5: 23.1, s6: 24.8, s7: 31.3, s8: 40.0, s9: 45.4, s10: 47.3, s11: 53.7, s12: 56.6, s13: 58.9, s14: 60.6, s15: 64.0, s16: 66.6, s17: 71.1, end: 80.0 };
+  const EXP = 'expo.out', OUT = 'power2.in', SOFT = 'power2.inOut', IN = 'back.out(1.7)';
   const tl = gsap.timeline({ paused: true });
   const on = (id, at, d = 0.25) => tl.to(id, { opacity: 1, duration: d, ease: 'power1.out' }, at);
   const off = (id, at, d = 0.25) => tl.to(id, { opacity: 0, duration: d, ease: OUT }, at);
-  const hl = (id, at) => tl.fromTo(id, { y: 90, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: EXP }, at);
-  const phone = (w, p, at, dur, rot = 14) => { tl.fromTo(w, { y: 700, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: EXP }, at);
-    tl.fromTo(p, { rotationY: -rot, rotationX: 6, rotationZ: -2 }, { rotationY: rot * 0.4, rotationX: 1, rotationZ: 0.5, duration: dur, ease: 'sine.inOut' }, at); };
-  const scene = (id, at, next) => { on('#' + id, at - 0.05, 0.2); off('#' + id, next - 0.15, 0.2); };
-  const wipe = (id, at) => tl.fromTo(id, { x: 0 }, { x: 3800, duration: 0.8, ease: 'power3.inOut' }, at - 0.4);
+  const hl = (id, at) => tl.fromTo(id, { y: 90, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: EXP }, at);
+  const pop = (id, at) => tl.fromTo(id, { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2.2)' }, at);
+  const phone = (w, p, at, dur, rot = 8) => { tl.fromTo(w, { y: 700, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: EXP }, at);
+    tl.fromTo(p, { rotationY: -rot, rotationX: 5, rotationZ: -1.5 }, { rotationY: rot * 0.4, rotationX: 1, rotationZ: 0.5, duration: dur, ease: 'sine.inOut' }, at); };
+  const scene = (id, at, next) => { on('#' + id, at - 0.05, 0.15); off('#' + id, next - 0.12, 0.15); };
+  const wipe = (id, at) => tl.fromTo(id, { x: 0 }, { x: 3800, duration: 0.7, ease: 'power3.inOut' }, at - 0.35);
   const tap = (f, r, x, y, at) => { const k = 528 / 400, px = x * k + 16 - 60, py = y * k + 16 - 60;
     tl.fromTo(f, { left: px + 260, top: py + 300, opacity: 0, scale: 1 }, { opacity: 1, duration: 0.2 }, at)
-      .to(f, { left: px, duration: 0.5, ease: 'power2.out' }, at).to(f, { top: py, duration: 0.5, ease: 'power3.out' }, at)
-      .to(f, { scale: 0.84, duration: 0.09, yoyo: true, repeat: 1 }, at + 0.52)
-      .fromTo(r, { left: px, top: py, opacity: 0.9, scale: 1 }, { opacity: 0, scale: 2.8, duration: 0.55, ease: 'power1.out' }, at + 0.55)
-      .to(f, { opacity: 0, duration: 0.25 }, at + 0.9); };
+      .to(f, { left: px, duration: 0.45, ease: 'power2.out' }, at).to(f, { top: py, duration: 0.45, ease: 'power3.out' }, at)
+      .to(f, { scale: 0.84, duration: 0.09, yoyo: true, repeat: 1 }, at + 0.47)
+      .fromTo(r, { left: px, top: py, opacity: 0.9, scale: 1 }, { opacity: 0, scale: 2.8, duration: 0.55, ease: 'power1.out', immediateRender: false }, at + 0.5)
+      .to(f, { opacity: 0, duration: 0.25 }, at + 0.85); };
+  const inside = (s, at, next) => { scene(s, at, next); hl('#' + s + 'h', at + 0.05); phone('#' + s + 'w', '#' + s + 'p', at + 0.08, next - at); };
 
   tl.fromTo('#bg', { x: 0, y: 0, scale: 1 }, { x: -120, y: -80, scale: 1.12, duration: T.end, ease: 'none' }, 0);
-
-  // ===== PARTE 1: MOTORISTA =====
-  tl.set('#s1', { opacity: 1 }, 0); tl.fromTo('#s1bg', { scale: 1.2 }, { scale: 1.02, duration: 3.8, ease: 'none' }, 0);
-  tl.fromTo('#s1sweep', { x: 0 }, { x: 1700, duration: 1.6, ease: 'power2.inOut' }, 0.3);
-  tl.fromTo('#s1a', { opacity: 0, y: 60, letterSpacing: '20px' }, { opacity: 1, y: 0, letterSpacing: '-6px', duration: 0.7, ease: EXP }, 0.6);
-  tl.fromTo('#s1b', { opacity: 0, y: 60, letterSpacing: '20px' }, { opacity: 1, y: 0, letterSpacing: '-6px', duration: 0.7, ease: EXP }, 1.45);
-  tl.fromTo('#s1c', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: EXP }, 2.25);
-  off('#s1', T.s2 - 0.1, 0.25);
-
-  wipe('#w1', T.s2); scene('s2', T.s2, T.s3); hl('#s2h', T.s2 + 0.1); phone('#s2w', '#s2p', T.s2 + 0.15, 5.6);
-  tap('#s2f', '#s2r', CFG.pinX, CFG.pinY, T.s2 + 0.6); tl.to('#s2b', { opacity: 1, duration: 0.3 }, T.s2 + 1.4);
-  tap('#s2f2', '#s2r2', CFG.startX, CFG.startY, T.s2 + 1.9); tl.to('#s2c', { opacity: 1, duration: 0.3 }, T.s2 + 2.7);
-  tl.fromTo('#radar', { opacity: 0.9, scale: 0.5 }, { opacity: 0, scale: 4, duration: 1.2, ease: 'power1.out' }, 7.6);
-  tl.fromTo('#s2ok', { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2.2)' }, 7.6);
-
-  wipe('#w1', T.s3); scene('s3', T.s3, T.s4); hl('#s3h', T.s3 + 0.1);
-  tl.fromTo('#c_drv_box', { opacity: 0, y: 200, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: EXP }, T.s3 + 0.15);
-  tl.to('#s3h', { opacity: 0, y: -60, duration: 0.3 }, T.s3 + 2.2);
-  tl.fromTo('#s3v', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: IN }, CLIPS.drv.eventAt);
-  document.querySelectorAll('#s3w i').forEach((b, i) => { tl.fromTo(b, { height: 14 }, { height: 30 + ((i * 37) % 70), duration: 0.18, yoyo: true, repeat: 9, ease: 'sine.inOut' }, CLIPS.drv.eventAt + 0.2 + i * 0.03); });
-  tl.fromTo('#s3w', { opacity: 0 }, { opacity: 1, duration: 0.2 }, CLIPS.drv.eventAt + 0.2).to('#s3w', { opacity: 0, duration: 0.3 }, CLIPS.drv.eventAt + 2.2);
-
-  scene('s4', T.s4, T.s5); hl('#s4h', T.s4); phone('#s4w', '#s4p', T.s4 + 0.05, 4.6);
-  tap('#s4f', '#s4r', CFG.hereX, CFG.hereY, T.s4 + 1.4); tl.fromTo('#s4z', { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2)' }, T.s4 + 2.4);
-
-  wipe('#w2', T.s5); scene('s5', T.s5, T.part + 0.2); hl('#s5h', T.s5 + 0.1); phone('#s5w', '#s5p', T.s5 + 0.15, 6, 8);
-  tl.fromTo('#s5ok', { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2.2)' }, T.s5 + 5.1);
-
-  // ===== PASSAGEM =====
-  tl.fromTo('#part', { opacity: 0 }, { opacity: 1, duration: 0.2 }, T.part);
-  tl.fromTo('#pa', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: EXP }, T.part + 0.15);
-  tl.fromTo('#pb', { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.8)' }, T.part + 0.45);
-  tl.to('#part', { opacity: 0, duration: 0.3 }, T.s7 - 0.3);
-
-  // ===== PARTE 2: O SISTEMA POR DENTRO (gravações reais) =====
-  const inside = (s, at, next, dur) => { scene(s, at, next); hl('#' + s + 'h', at + 0.05); phone('#' + s + 'w', '#' + s + 'p', at + 0.1, dur, 8); };
-  inside('s7', T.s7, T.s8, 4); wipe('#w1', T.s8); inside('s8', T.s8, T.s9, 4.6); wipe('#w1', T.s9); inside('s9', T.s9, T.s10, 7);
-  wipe('#w2', T.s10); scene('s10', T.s10, T.s11); hl('#s10h', T.s10 + 0.1); tl.fromTo('#s10s', { opacity: 0 }, { opacity: 1, duration: 0.3 }, T.s10 + 0.5);
-  tl.fromTo('#c_pan_box', { opacity: 0, y: 200, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: EXP }, T.s10 + 0.2);
-  wipe('#w1', T.s11); inside('s11', T.s11, T.s12, 4.2);
-  tl.fromTo('#s11i', { y: 0 }, { y: -140, duration: 1.8, ease: SOFT }, T.s11 + 0.4);
-  tl.to('#s11h', { opacity: 0, duration: 0.25 }, 54.9).to('#s11j', { opacity: 1, duration: 0.35 }, 54.9);
-  tl.fromTo('#s11h2', { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: EXP }, 55.0).to('#s11h2', { opacity: 0, duration: 0.2 }, T.s12 - 0.15);
-  tl.fromTo('#s11j', { scale: 1 }, { scale: 1.15, duration: 2, ease: SOFT }, 55.0);
-  wipe('#w2', T.s12); inside('s12', T.s12, T.s13, 2.2); wipe('#w1', T.s13); inside('s13', T.s13, T.s14, 5); wipe('#w1', T.s14); inside('s14', T.s14, T.s15, 3.2);
-  tl.fromTo('#c_rel', { y: 0 }, { y: -60, duration: 2.6, ease: SOFT }, T.s14 + 0.5);
-
-  // ===== ÚLTIMO: O CLIENTE =====
-  wipe('#w2', T.s15); scene('s15', T.s15, T.s16); hl('#s15h', T.s15); tl.fromTo('#s15s', { opacity: 0 }, { opacity: 1, duration: 0.3 }, T.s15 + 0.4);
-  phone('#s15w', '#s15p', T.s15 + 0.05, 2.2); tl.to('#s15w', { opacity: 0, scale: 0.85, duration: 0.3, ease: OUT }, T.s15 + 1.8);
-  tl.fromTo('#c_cli_box', { opacity: 0, y: 200, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: EXP }, T.s15 + 1.9);
-
-  // ===== FINAL =====
-  wipe('#w1', T.s16); on('#s16', T.s16, 0.2);
-  tl.fromTo('#s16glow', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 1.2, ease: EXP }, T.s16 + 0.5).to('#s16glow', { scale: 1.1, duration: 1.2, yoyo: true, repeat: 7, ease: 'sine.inOut' }, T.s16 + 1.7);
-  tl.fromTo('#s16logo', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(2)' }, T.s16 + 0.5);
-  tl.fromTo('#s16a', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.6, ease: EXP }, 78.05);
-  tl.fromTo('#s16b', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.6, ease: EXP }, 78.95);
-  tl.fromTo('#s16cta', { opacity: 0, y: 160, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: EXP }, 80.35);
-  tl.to('#s16cta', { scale: 1.03, duration: 0.6, yoyo: true, repeat: 11, ease: 'sine.inOut' }, 81.2);
+  // 1. apresentação
+  tl.set('#s1', { opacity: 1 }, 0); tl.fromTo('#s1bg', { scale: 1.22 }, { scale: 1.02, duration: 8.2, ease: 'none' }, 0);
+  tl.fromTo('#s1sweep', { x: 0 }, { x: 1700, duration: 1.6, ease: 'power2.inOut' }, 0.6);
+  tl.fromTo('#s1logo', { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)' }, 1.5);
+  tl.fromTo('#s1a', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, ease: EXP }, 3.3);
+  tl.fromTo('#s1b', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: EXP }, 4.4);
+  pop('#s1c', 7.1); off('#s1', T.s2 - 0.1, 0.2);
+  // 2. para que serve
+  wipe('#w1', T.s2); inside('s2', T.s2, T.s3);
+  pop('#c1', 8.9); pop('#c2', 10.7); pop('#c3', 12.85); pop('#c4', 13.6); pop('#c5', 14.15); pop('#c6', 14.9);
+  // 3-6. dentro do sistema: entrar, camião, motorista, viagem
+  wipe('#w1', T.s3); inside('s3', T.s3, T.s4); inside('s4', T.s4, T.s5); inside('s5', T.s5, T.s6); inside('s6', T.s6, T.s7);
+  pop('#s6p2', 26.8);
+  // 7. app do motorista
+  wipe('#w2', T.s7); inside('s7', T.s7, T.s8);
+  tap('#s7f', '#s7r', CFG.pinX, CFG.pinY, 34.2); tl.to('#s7b', { opacity: 1, duration: 0.3 }, 34.9);
+  tap('#s7f2', '#s7r2', CFG.startX, CFG.startY, 35.7); tl.to('#s7c', { opacity: 1, duration: 0.3 }, 36.45);
+  tl.fromTo('#radar', { opacity: 0.9, scale: 0.5 }, { opacity: 0, scale: 4, duration: 1.2, ease: 'power1.out', immediateRender: false }, 37.9); pop('#s7ok', 37.9);
+  // 8. avisa em cada distrito (clip real) + voz real da app
+  wipe('#w2', T.s8); scene('s8', T.s8, T.s9); hl('#s8h', T.s8 + 0.05);
+  tl.fromTo('#c_drv_box', { opacity: 0, y: 200, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, T.s8 + 0.1);
+  pop('#s8v', CLIPS.drv.eventAt);
+  document.querySelectorAll('#s8w i').forEach((b, i) => { tl.fromTo(b, { height: 14 }, { height: 30 + ((i * 37) % 70), duration: 0.18, yoyo: true, repeat: 7, ease: 'sine.inOut' }, CLIPS.drv.eventAt + 0.15 + i * 0.03); });
+  tl.fromTo('#s8w', { opacity: 0 }, { opacity: 1, duration: 0.2 }, CLIPS.drv.eventAt + 0.15).to('#s8w', { opacity: 0, duration: 0.3 }, CLIPS.drv.eventAt + 1.7);
+  // 9. está tudo bem?
+  inside('s9', T.s9, T.s10); tap('#s9f', '#s9r', CFG.hereX, CFG.hereY, 46.1);
+  // 10. painel ao vivo
+  wipe('#w1', T.s10); scene('s10', T.s10, T.s11); hl('#s10h', T.s10 + 0.05); tl.fromTo('#s10s', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 48.3);
+  tl.fromTo('#c_pan_box', { opacity: 0, y: 200, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, T.s10 + 0.1);
+  // 11-13. alertas, custos, relatórios
+  wipe('#w2', T.s11); inside('s11', T.s11, T.s12); inside('s12', T.s12, T.s13); inside('s13', T.s13, T.s14);
+  // 14. entrega
+  wipe('#w2', T.s14); inside('s14', T.s14, T.s15); pop('#s14ok', T.s14 + CLIPS.ent.okAt);
+  // 15. código da viagem (dentro do sistema)
+  wipe('#w1', T.s15); inside('s15', T.s15, T.s16);
+  tl.fromTo('#s15hi', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: EXP }, 65.0).to('#s15hi', { opacity: 0.4, duration: 0.3, yoyo: true, repeat: 3 }, 65.4);
+  // 16. o cliente acompanha (último)
+  scene('s16', T.s16, T.s17); hl('#s16h', T.s16 + 0.05); tl.fromTo('#s16s', { opacity: 0 }, { opacity: 1, duration: 0.3 }, T.s16 + 0.4);
+  phone('#s16w', '#s16p', T.s16 + 0.05, 1.6); tl.to('#s16w', { opacity: 0, scale: 0.85, duration: 0.25, ease: OUT }, T.s16 + 1.3);
+  tl.fromTo('#c_cli_box', { opacity: 0, y: 200, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, T.s16 + 1.35);
+  // 17. final
+  wipe('#w1', T.s17); on('#s17', T.s17, 0.2);
+  tl.fromTo('#s17glow', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 1.2, ease: EXP }, T.s17 + 0.2).to('#s17glow', { scale: 1.1, duration: 1.2, yoyo: true, repeat: 5, ease: 'sine.inOut' }, T.s17 + 1.4);
+  tl.fromTo('#s17logo', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)' }, 71.2);
+  tl.fromTo('#s17a', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, 72.6);
+  tl.fromTo('#s17b', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, 73.5);
+  tl.fromTo('#s17cta', { opacity: 0, y: 160, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, 74.7);
+  tl.to('#s17cta', { scale: 1.03, duration: 0.6, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 75.5);
   tl.to({}, { duration: 0.01 }, T.end);
 
   const pickFrame = (c, t) => { const target = c.ws + (t - c.start) * c.speed; const fr = c.frames; let lo = 0, hi = fr.length - 1;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (fr[mid].t < target) lo = mid + 1; else hi = mid; } return fr[lo].f; };
   const W = { drv: 940, pan: 940, cli: 940 };
+  const WIN = { reg: [T.s3, T.s4], cam: [T.s4, T.s5], mot: [T.s5, T.s6], via: [T.s6, T.s7], drv: [T.s8, T.s9], pan: [T.s10, T.s11], ale: [T.s11, T.s12], cus: [T.s12, T.s13], rel: [T.s13, T.s14], ent: [T.s14, T.s15], cli: [T.s16 + 1.3, T.s17] };
   const setClip = async (k, t0, t1, t) => { const c = CLIPS[k]; const img = document.getElementById('c_' + k); const src = 'file://' + pickFrame(c, Math.max(t0, Math.min(t, t1)));
     if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; if (W[k]) img.style.top = (-c.crop * W[k] / 400) + 'px'; await img.decode().catch(() => {}); } };
-  const WIN = { drv: [T.s3, T.s4], ent: [T.s5, T.part], cam: [T.s7, T.s8], mot: [T.s8, T.s9], via: [T.s9, T.s10], pan: [T.s10, T.s11], ale: [T.s12, T.s13], cus: [T.s13, T.s14], rel: [T.s14, T.s15], cli: [T.s15 + 2.0, T.s16] };
   window.__duration = T.end;
   window.__seek = async (t) => { tl.seek(t, false); for (const k in WIN) { const [a, b] = WIN[k]; if (t > a - 1 && t < b + 1) await setClip(k, a, b, t); } };
   window.__ready = (async () => { await document.fonts.ready; for (const k in WIN) await setClip(k, WIN[k][0], WIN[k][1], WIN[k][0]); await Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode().catch(() => {}))); })();
