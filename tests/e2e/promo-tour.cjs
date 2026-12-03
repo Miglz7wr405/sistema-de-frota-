@@ -72,6 +72,11 @@ async function recorder(page, name) {
   await p.getByRole('button', { name: 'Só guardar' }).click();
   await p.waitForURL(/\/app\/trips\/[0-9a-f-]{36}$/); const tripUrl = p.url(); const tripId = tripUrl.split('/').pop();
   await p.waitForSelector('.maplibregl-canvas');
+  // link e código para o cliente ANTES de o motorista começar (o motorista vê o "ID da viagem")
+  await p.getByRole('button', { name: 'Criar link para o cliente' }).click();
+  await p.getByText(/FT-/).first().waitFor();
+  const shareCode = (await p.getByText(/FT-[A-Z0-9]{4}-[A-Z0-9]{4}/).first().innerText()).match(/FT-[A-Z0-9]{4}-[A-Z0-9]{4}/)[0];
+  log('código', shareCode);
 
   // ponto de partida da gravação: ~1,2 km antes de um distrito que tenha uma localidade perto (zoom + "Agora em …")
   const det = await api(`/api/trips/${tripId}`, 'GET');
@@ -80,7 +85,7 @@ async function recorder(page, name) {
   const target = ds.find((d) => places.some((k) => Math.abs(k - d.km) < 3)) ?? ds[0];
   if (!target) throw new Error('sem distritos na rota: ' + JSON.stringify(det.districts));
   // ~150 km/h (limite do servidor: 160): gravado em tempo real e mostrado acelerado no vídeo (o velocímetro fica fora do enquadramento)
-  const START_M = Math.max(0, (target.km - 3.0) * 1000); let V = 150 / 3.6; const WARM_S = 30, RUN_S = 200, PANEL_S = 120;
+  const START_M = Math.max(0, (target.km - 3.0) * 1000); let V = 150 / 3.6; const WARM_S = 30, RUN_S = 150, TRACK_S = 70, PANEL_S = 100;
   log('distrito alvo', target.name, 'km', target.km);
 
   // motorista: entra com o link e o PIN, inicia a viagem (GPS liga sozinho)
@@ -89,7 +94,9 @@ async function recorder(page, name) {
   const d = await drvCtx.newPage(); d.on('pageerror', (e) => errs.push('[motorista] ' + e.message));
   await d.goto(link.replace(/^https?:\/\/[^/]+/, B));
   await d.evaluate(() => localStorage.setItem('if_assist_cycle', '9999,9999')); // sem "Está aí?" durante a gravação
-  await d.getByLabel('Introduza o seu PIN').fill('2580'); await d.getByRole('button', { name: 'Entrar' }).click();
+  await d.getByLabel('Introduza o seu PIN').fill('2580'); await d.waitForTimeout(300); await shot(d, 'v-pin');
+  await d.getByRole('button', { name: 'Entrar' }).click();
+  await d.getByRole('button', { name: 'Iniciar viagem' }).waitFor(); await d.waitForTimeout(2500); await shot(d, 'v-iniciar');
   await d.getByRole('button', { name: 'Iniciar viagem' }).click();
   await d.getByText(/GPS a enviar/).first().waitFor({ timeout: 20000 });
   await d.mouse.click(200, 120); // toque: deixa a voz falar
@@ -111,6 +118,15 @@ async function recorder(page, name) {
   });
   await r1.stop();
 
+  // 15c. página do cliente: mete o código e vê o camião a andar (sem conta)
+  const cctx = await browser.newContext({ viewport: VP, deviceScaleFactor: DPR }); const cp = await cctx.newPage(); cp.on('pageerror', (e) => errs.push('[cliente] ' + e.message));
+  await cp.goto(B + '/track'); await cp.getByPlaceholder('FT-XXXX-XXXX').fill(shareCode); await cp.waitForTimeout(300); await shot(cp, 'v-track-codigo');
+  await cp.getByRole('button', { name: 'Acompanhar' }).click(); await cp.waitForSelector('.maplibregl-canvas', { timeout: 20000 });
+  await drive(6);
+  const r3 = await recorder(cp, 'clip-cliente'); const t2 = Date.now();
+  await drive(TRACK_S);
+  await r3.stop(); await cctx.close();
+
   // 15b. gravar a viagem no painel do patrão (camião a andar, km a subir, zoom automático)
   await p.goto(tripUrl); await p.waitForSelector('.maplibregl-canvas'); await p.getByText(/percorridos/).first().waitFor({ timeout: 20000 });
   await p.evaluate(() => window.scrollTo(0, 0));
@@ -118,13 +134,19 @@ async function recorder(page, name) {
   const r2 = await recorder(p, 'clip-painel'); const t1 = Date.now();
   await drive(PANEL_S);
   await r2.stop();
-  // abranda para uma velocidade normal antes das capturas paradas (código do cliente, mapa ao vivo)
-  V = 75 / 3.6; await drive(20);
-  fs.writeFileSync(OUT + 'clip-eventos.json', JSON.stringify({ t0, t1, events, target }));
+  // abranda para uma velocidade normal antes das capturas paradas (motorista, código, mapa ao vivo)
+  V = 75 / 3.6; await drive(25);
+  fs.writeFileSync(OUT + 'clip-eventos.json', JSON.stringify({ t0, t1, t2, events, target }));
+  // motorista: em viagem (velocidade normal), copiloto "Está aí?" e ID da viagem
+  await d.evaluate(() => window.scrollTo(0, 0)); await d.waitForTimeout(800); await shot(d, 'v-em-viagem');
+  await d.evaluate(() => localStorage.setItem('if_assist_cycle', '9999,4')); await d.reload(); await d.mouse.click(200, 120);
+  await d.getByTestId('copiloto-estou-aqui').waitFor({ timeout: 30000 });
+  await d.getByTestId('copiloto').evaluate((e) => e.scrollIntoView({ block: 'center' })); await d.waitForTimeout(500); await shot(d, 'v-copiloto');
+  await d.getByTestId('copiloto-estou-aqui').click(); await d.evaluate(() => localStorage.setItem('if_assist_cycle', '9999,9999'));
+  await d.locator('#id-da-viagem').evaluate((e) => e.scrollIntoView({ block: 'center' })); await d.waitForTimeout(600); await shot(d, 'v-id');
 
   // 16. código para o cliente
-  await p.goto(tripUrl); await p.getByRole('button', { name: 'Criar link para o cliente' }).click();
-  await p.getByText(/FT-/).first().waitFor(); await p.getByRole('button', { name: 'Criar link para o cliente' }).waitFor({ state: 'detached' }).catch(() => {});
+  await p.goto(tripUrl); await p.getByText(/FT-/).first().waitFor();
   await p.evaluate(() => { const el = [...document.querySelectorAll('*')].find((x) => /Rastreamento do cliente/.test(x.textContent ?? '') && x.children.length < 30 && x.closest('.card')); el?.closest('.card')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
   await p.waitForTimeout(800); await shot(p, 'p16-codigo-cliente');
 
