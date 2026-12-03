@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-MZ"><head><meta charset="utf-8">
+<style>
+  :root { --primary:#1769E8; --navy:#10243D; --success:#16A36A; --wa:#25D366; --amber:#F59E0B; --danger:#DC2626; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:var(--navy); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; background:radial-gradient(circle at 50% 28%,#173A63 0%,#10243D 62%,#0B1A2E 100%); }
+  .scene { position:absolute; inset:0; opacity:0; }
+  .c { position:absolute; left:50%; transform:translate(-50%,-50%); }
+  .title { position:absolute; left:50%; top:330px; width:980px; transform:translate(-50%,-50%); text-align:center; color:#fff; font-weight:800; font-size:78px; line-height:1.06; letter-spacing:-1.6px; }
+  .title small { display:block; font-size:42px; font-weight:600; color:#9EC2FF; letter-spacing:0; margin-top:14px; }
+  .tag { position:absolute; left:50%; top:150px; transform:translate(-50%,-50%); font-weight:900; font-size:34px; letter-spacing:6px; padding:12px 30px; border-radius:999px; color:#fff; }
+  .phone { position:absolute; left:50%; top:1185px; width:560px; height:1204px; transform:translate(-50%,-50%); border-radius:64px; background:#0B1625; padding:16px;
+           box-shadow:0 40px 90px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.08) inset; }
+  .phone .scr { position:relative; width:100%; height:100%; border-radius:50px; overflow:hidden; background:#fff; }
+  .phone .scr img { position:absolute; left:0; top:0; width:100%; height:auto; transform-origin:50% 0; }
+  .clip { position:absolute; left:50%; transform:translate(-50%,-50%); width:900px; border-radius:44px; overflow:hidden; background:#fff; box-shadow:0 40px 90px rgba(0,0,0,.55), 0 0 0 6px rgba(255,255,255,.1); }
+  .clip img.f { position:absolute; left:0; width:900px; height:auto; }
+  .badge { position:absolute; z-index:30; background:rgba(16,36,61,.88); color:#fff; font-weight:800; font-size:32px; padding:10px 22px; border-radius:999px; letter-spacing:1px; }
+  .live { display:inline-flex; align-items:center; gap:12px; } .live i { width:18px; height:18px; border-radius:50%; background:#EF4444; display:inline-block; }
+  .finger { position:absolute; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,.92); border:6px solid var(--primary); box-shadow:0 12px 30px rgba(0,0,0,.35); opacity:0; z-index:20; }
+  .ripple { position:absolute; width:120px; height:120px; border-radius:50%; border:8px solid #fff; opacity:0; z-index:19; }
+  .bubble { position:absolute; left:50%; transform:translate(-50%,-50%); background:#fff; color:var(--navy); font-weight:800; font-size:58px; padding:26px 44px; border-radius:40px; box-shadow:0 18px 40px rgba(0,0,0,.35); white-space:nowrap; opacity:0; }
+  .pill { position:absolute; left:50%; transform:translate(-50%,-50%); font-weight:800; font-size:52px; padding:22px 42px; border-radius:999px; white-space:nowrap; opacity:0; box-shadow:0 16px 36px rgba(0,0,0,.3); z-index:25; }
+  .logo { display:flex; align-items:center; gap:22px; color:#fff; font-weight:800; font-size:100px; letter-spacing:-2px; }
+  .logo .ic { width:136px; height:136px; border-radius:36px; background:var(--primary); display:grid; place-items:center; }
+  .logo .ic svg { width:84px; height:84px; } .logo b { color:#7FB2FF; font-weight:800; }
+  .mont { position:absolute; left:50%; top:1185px; transform:translate(-50%,-50%); }
+  .lbl { position:absolute; left:50%; top:560px; transform:translate(-50%,-50%); font-weight:800; font-size:50px; color:#fff; background:var(--primary); padding:14px 34px; border-radius:999px; white-space:nowrap; opacity:0; }
+</style></head>
+<body><div id="stage">
+  <!-- 1. atenção -->
+  <section class="scene" id="s1">
+    <img id="s1bg" src="assets/camiao.jpg" style="position:absolute;left:50%;top:50%;height:1920px;width:auto;transform:translate(-50%,-50%) scale(1.15);">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,36,61,.5) 0%,rgba(16,36,61,.2) 40%,rgba(11,26,46,.95) 100%)"></div>
+    <div class="c" id="s1a" style="top:1180px;width:980px;text-align:center;color:#fff;font-weight:900;font-size:136px;letter-spacing:-4px;line-height:1">Motorista!</div>
+    <div class="c" id="s1b" style="top:1320px;width:980px;text-align:center;color:#7FB2FF;font-weight:900;font-size:136px;letter-spacing:-4px;line-height:1">Patrão!</div>
+    <div class="c" id="s1c" style="top:1470px;width:980px;text-align:center;color:#fff;font-weight:800;font-size:76px;letter-spacing:-1.5px">Isto é para vocês.</div>
+  </section>
+  <!-- 2. problema -->
+  <section class="scene" id="s2">
+    <div class="c" id="s2ph" style="top:880px;width:300px;height:300px;border-radius:80px;background:var(--danger);display:grid;place-items:center">
+      <svg viewBox="0 0 24 24" width="170" height="170" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+      <div id="s2n" style="position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:#fff;color:var(--danger);font-size:66px;font-weight:900;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.3)">0</div></div>
+    <div class="bubble" id="b1" style="top:400px">O patrão liga 📞</div>
+    <div class="bubble" id="b2" style="top:560px">O cliente liga 📞</div>
+    <div class="bubble" id="b3" style="top:1230px">Onde estás?</div>
+    <div class="bubble" id="b4" style="top:1400px">Já chegaste?</div>
+    <div class="bubble" id="b5" style="top:1570px">Quanto falta?</div>
+    <div id="s2x" style="position:absolute;left:540px;top:960px;opacity:0;background:var(--success);color:#fff;font-weight:900;font-size:120px;padding:30px 70px;border-radius:40px;white-space:nowrap;box-shadow:0 30px 70px rgba(0,0,0,.5);letter-spacing:-2px">Acabou! ✓</div>
+  </section>
+  <!-- 3. motorista: link + PIN -->
+  <section class="scene" id="s3"><div class="tag" style="background:var(--primary)">MOTORISTA</div>
+    <div class="title" id="s3t"><span style="color:#7FB2FF">1.</span> Abre o link<br>e mete o PIN</div>
+    <div class="pill" id="s3wa" style="top:640px;background:var(--wa);color:#fff">🔗 Link no WhatsApp</div>
+    <div class="phone" id="s3p"><div class="scr"><img src="assets/v-pin.png"></div><div class="finger" id="s3f"></div><div class="ripple" id="s3r"></div></div></section>
+  <!-- 4. iniciar viagem -->
+  <section class="scene" id="s4"><div class="tag" style="background:var(--primary)">MOTORISTA</div>
+    <div class="title" id="s4t"><span style="color:#7FB2FF">2.</span> Carrega em<br>Iniciar viagem</div>
+    <div class="phone" id="s4p"><div class="scr"><img src="assets/v-iniciar.png"><img id="s4b" src="assets/v-em-viagem.png" style="opacity:0"></div><div class="finger" id="s4f"></div><div class="ripple" id="s4r"></div></div>
+    <div class="pill" id="s4ok" style="top:1700px;background:var(--success);color:#fff">✓ O GPS liga sozinho</div></section>
+  <!-- 5. motorista em movimento -->
+  <section class="scene" id="s5"><div class="tag" style="background:var(--primary)">MOTORISTA</div>
+    <div class="title" id="s5t"><span style="color:#7FB2FF">3.</span> A app fala contigo<small>em cada distrito</small></div>
+    <div class="clip" id="c1box" style="top:1160px;height:1125px"><img class="f" id="c1"><span class="badge live" style="left:24px;top:24px"><i></i>AO VIVO</span><span class="badge" style="right:24px;top:24px">▶▶ 5×</span></div>
+    <div class="pill" id="s5v" style="top:1810px;background:#fff;color:var(--navy);font-size:50px">🔊 «Chegou ao distrito de Mopeia.»</div></section>
+  <!-- 6. copiloto -->
+  <section class="scene" id="s6"><div class="tag" style="background:var(--primary)">MOTORISTA</div>
+    <div class="title" id="s6t"><span style="color:#7FB2FF">4.</span> Cuida de ti</div>
+    <div class="phone" id="s6p"><div class="scr"><img id="s6i" src="assets/v-copiloto.png"></div><div class="finger" id="s6f"></div><div class="ripple" id="s6r"></div></div>
+    <div class="pill" id="s6z" style="top:1700px;background:var(--amber);color:var(--navy)">😴 Tens sono? Descansa.</div></section>
+  <!-- 7. ID da viagem -->
+  <section class="scene" id="s7"><div class="tag" style="background:var(--primary)">MOTORISTA</div>
+    <div class="title" id="s7t"><span style="color:#7FB2FF">5.</span> Dá o código<br>ao cliente</div>
+    <div class="phone" id="s7p"><div class="scr"><img id="s7i" src="assets/v-id.png"></div></div>
+    <div class="pill" id="s7c" style="top:1700px;background:#fff;color:var(--navy);font-family:'DejaVu Sans Mono',monospace;letter-spacing:6px"><span id="s7txt"></span></div></section>
+  <!-- 8. rastreamento: cliente -->
+  <section class="scene" id="s8"><div class="tag" style="background:var(--success)">RASTREAMENTO</div>
+    <div class="title" id="s8t">O cliente vê o camião<small>Mete o código · sem criar conta</small></div>
+    <div class="phone" id="s8p"><div class="scr"><img id="s8i" src="assets/v-track-codigo.png"></div></div>
+    <div class="clip" id="c2box" style="top:1170px;height:990px;opacity:0"><img class="f" id="c2"><span class="badge live" style="left:24px;top:24px"><i></i>AO VIVO</span><span class="badge" style="right:24px;top:24px">▶▶ 6×</span></div></section>
+  <!-- 9. rastreamento: painel -->
+  <section class="scene" id="s9"><div class="tag" style="background:var(--success)">RASTREAMENTO</div>
+    <div class="title" id="s9t">O patrão vê tudo<small>Onde está · quanto falta · hora de chegada</small></div>
+    <div class="clip" id="c3box" style="top:1130px;height:653px"><img class="f" id="c3"><span class="badge live" style="left:24px;top:24px"><i></i>AO VIVO</span><span class="badge" style="right:24px;top:24px">▶▶ 6×</span></div></section>
+  <!-- 10. mapa ao vivo -->
+  <section class="scene" id="s10"><div class="tag" style="background:var(--success)">RASTREAMENTO</div>
+    <div class="title" id="s10t">Todos os camiões<br>num só mapa</div>
+    <div class="phone" id="s10p"><div class="scr"><img id="s10i" src="assets/p17-mapa-ao-vivo.png"></div></div></section>
+  <!-- 11. gestão em montagem rápida -->
+  <section class="scene" id="s11"><div class="tag" style="background:#7C3AED">GESTÃO</div>
+    <div class="title" id="s11t">Tudo pronto<br>em 1 minuto</div>
+    <div class="phone mont" id="s11p"><div class="scr">
+      <img class="m" id="m1" src="assets/p11-camiao.png"><img class="m" id="m2" src="assets/p12-motorista.png" style="opacity:0"><img class="m" id="m3" src="assets/p13-viagem.png" style="opacity:0">
+      <img class="m" id="m4" src="assets/p18-alertas.png" style="opacity:0"><img class="m" id="m5" src="assets/p19-custos.png" style="opacity:0"></div></div>
+    <div class="lbl" id="l1">Camião</div><div class="lbl" id="l2">Motorista</div><div class="lbl" id="l3">Viagem</div><div class="lbl" id="l4" style="background:var(--danger)">Alertas</div><div class="lbl" id="l5" style="background:var(--success)">Custos em MT</div></section>
+  <!-- 12. final -->
+  <section class="scene" id="s12" style="background:radial-gradient(circle at 50% 35%,#1C3D66 0%,#10243D 62%)">
+    <div class="c logo" id="s12logo" style="top:600px"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38A1 1 0 0 0 17.52 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span>insight<b>Frota</b></span></div>
+    <div class="c" id="s12a" style="top:880px;width:980px;text-align:center;color:#fff;font-weight:900;font-size:100px;letter-spacing:-3px;line-height:1.04">Tu conduzes.</div>
+    <div class="c" id="s12b" style="top:1010px;width:980px;text-align:center;color:#7FE3B4;font-weight:900;font-size:100px;letter-spacing:-3px;line-height:1.04">Nós rastreamos.</div>
+    <div class="c" id="s12cta" style="top:1360px;width:900px;text-align:center;background:#fff;border-radius:44px;padding:44px 30px;box-shadow:0 24px 60px rgba(0,0,0,.45)">
+      <div style="color:#64748B;font-size:46px;font-weight:700">Cria a tua conta grátis</div>
+      <div style="color:var(--primary);font-size:70px;font-weight:900;letter-spacing:-1.5px;margin-top:10px">insightfrota.vercel.app</div></div>
+  </section>
+</div>
+<script src="../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="assets/clips.js"></script>
+<script>
+  // ── tempos (s) do vídeo, presos à narração única (pausas abertas no áudio: +5 s depois de 22,6 s; +2 s depois de 36,7 s; +3 s depois de 41,5 s) ──
+  const T = { s1: 0, s2: 3.7, s3: 11.6, s4: 15.7, s5: 20.5, s6: 28.6, s7: 32.9, s8: 36.4, s9: 44.6, s10: 52.3, s11: 55.3, s12: 62.2, end: 73.5 };
+  const C = window.CFG; // coordenadas dos toques e cortes (medidas nas capturas)
+  const IN = 'back.out(1.6)', OUT = 'power2.in', SOFT = 'power2.inOut';
+  const tl = gsap.timeline({ paused: true });
+  const show = (id, at, d = 0.3) => tl.to(id, { opacity: 1, duration: d, ease: 'power1.out' }, at);
+  const hide = (id, at, d = 0.28) => tl.to(id, { opacity: 0, duration: d, ease: OUT }, at);
+  const pop = (id, at) => tl.fromTo(id, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: IN }, at);
+  const phoneIn = (id, at) => tl.fromTo(id, { y: 520, opacity: 0, rotate: 4 }, { y: 0, opacity: 1, rotate: 0, duration: 0.7, ease: 'back.out(1.2)' }, at);
+  const titleIn = (id, at) => tl.fromTo(id, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: IN }, at);
+  const scene = (id, at, next) => { show('#' + id, at - 0.2, 0.25); tl.fromTo('#' + id + ' .tag', { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.4, ease: IN }, at); hide('#' + id, next - 0.25); };
+  const drift = (img, at, dur, y = -60, s = 1.04) => tl.fromTo(img, { y: 0, scale: 1 }, { y, scale: s, duration: dur, ease: SOFT }, at);
+  const tap = (f, r, x, y, at) => { const k = 528 / 400, px = x * k + 16 - 60, py = y * k + 16 - 60;
+    tl.fromTo(f, { left: px + 260, top: py + 300, opacity: 0, scale: 1 }, { opacity: 1, duration: 0.25 }, at)
+      .to(f, { left: px, duration: 0.6, ease: 'power2.out' }, at).to(f, { top: py, duration: 0.6, ease: 'power3.out' }, at)
+      .to(f, { scale: 0.86, duration: 0.1, yoyo: true, repeat: 1 }, at + 0.62)
+      .fromTo(r, { left: px, top: py, opacity: 0.9, scale: 1 }, { opacity: 0, scale: 2.6, duration: 0.6, ease: 'power1.out' }, at + 0.66)
+      .to(f, { opacity: 0, duration: 0.3 }, at + 1.0); };
+
+  // 1. atenção
+  tl.set('#s1', { opacity: 1 }, 0); tl.fromTo('#s1bg', { scale: 1.15 }, { scale: 1.0, duration: 4, ease: 'none' }, 0);
+  tl.fromTo('#s1a', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: IN }, 0.35);
+  tl.fromTo('#s1b', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: IN }, 1.25);
+  tl.fromTo('#s1c', { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: IN }, 1.9);
+  hide('#s1', T.s2 - 0.1);
+  // 2. problema → "Acabou!"
+  show('#s2', T.s2 - 0.1); pop('#s2ph', T.s2);
+  tl.to('#s2ph', { rotate: 6, duration: 0.07, yoyo: true, repeat: 70, ease: 'sine.inOut' }, T.s2 + 0.3);
+  const n = { v: 0 }; tl.to(n, { v: 7, duration: 1.0, ease: 'power1.out', onUpdate: () => { document.getElementById('s2n').textContent = Math.round(n.v); } }, T.s2 + 0.3);
+  [['#b1', 3.9], ['#b2', 5.2], ['#b3', 6.0], ['#b4', 6.9], ['#b5', 8.35]].forEach(([id, at]) => tl.fromTo(id, { opacity: 0, scale: 0.5, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: IN }, at));
+  tl.to(['#b1', '#b2', '#b3', '#b4', '#b5'], { opacity: 0, y: -80, duration: 0.35, stagger: 0.04, ease: OUT }, 9.7);
+  tl.to('#s2ph', { opacity: 0, scale: 0.6, duration: 0.3 }, 9.7);
+  tl.fromTo('#s2x', { opacity: 0, scale: 2.2, xPercent: -50, yPercent: -50, rotation: -8 }, { opacity: 1, scale: 1, xPercent: -50, yPercent: -50, rotation: -8, duration: 0.45, ease: 'back.out(2.2)' }, 9.85);
+  hide('#s2', T.s3 - 0.25);
+  // 3. link + PIN
+  scene('s3', T.s3, T.s4); titleIn('#s3t', T.s3);
+  tl.fromTo('#s3wa', { opacity: 0, x: -420 }, { opacity: 1, x: 0, duration: 0.5, ease: IN }, T.s3 + 0.5).to('#s3wa', { opacity: 0, y: -40, duration: 0.3, ease: OUT }, T.s3 + 1.9);
+  phoneIn('#s3p', T.s3 + 1.6); tap('#s3f', '#s3r', C.pinX, C.pinY, T.s3 + 2.6);
+  // 4. iniciar → GPS
+  scene('s4', T.s4, T.s5); titleIn('#s4t', T.s4); phoneIn('#s4p', T.s4 + 0.05);
+  tap('#s4f', '#s4r', C.startX, C.startY, T.s4 + 0.6); tl.to('#s4b', { opacity: 1, duration: 0.35 }, T.s4 + 1.4); pop('#s4ok', T.s4 + 2.4);
+  // 5. clip do motorista (mapa real, aviso do distrito)
+  scene('s5', T.s5, T.s6); titleIn('#s5t', T.s5); tl.fromTo('#c1box', { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.3)' }, T.s5 + 0.05);
+  tl.fromTo('#s5v', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: IN }, CLIPS.drv.eventAt).to('#s5v', { scale: 1.05, duration: 0.25, yoyo: true, repeat: 5, ease: 'sine.inOut' }, CLIPS.drv.eventAt + 0.5);
+  // 6. copiloto
+  scene('s6', T.s6, T.s7); titleIn('#s6t', T.s6); phoneIn('#s6p', T.s6 + 0.05); drift('#s6i', T.s6 + 0.6, 1.2, C.copY, 1.0);
+  tap('#s6f', '#s6r', C.hereX, C.hereY, T.s6 + 1.5); pop('#s6z', T.s6 + 2.2);
+  // 7. ID da viagem
+  scene('s7', T.s7, T.s8); titleIn('#s7t', T.s7); phoneIn('#s7p', T.s7 + 0.05); drift('#s7i', T.s7 + 0.6, 1.6, C.idY, 1.12);
+  const tc = { n: 0 }; tl.set('#s7c', { opacity: 1 }, T.s7 + 1.3).fromTo('#s7c', { scale: 0.7 }, { scale: 1, duration: 0.4, ease: IN }, T.s7 + 1.3)
+    .to(tc, { n: C.code.length, duration: 1.0, ease: 'none', onUpdate: () => { document.getElementById('s7txt').textContent = C.code.slice(0, Math.round(tc.n)); } }, T.s7 + 1.4);
+  // 8. cliente: código → camião ao vivo
+  scene('s8', T.s8, T.s9); titleIn('#s8t', T.s8); phoneIn('#s8p', T.s8 + 0.05);
+  tl.to('#s8p', { opacity: 0, scale: 0.9, duration: 0.35, ease: OUT }, T.s8 + 1.9);
+  tl.fromTo('#c2box', { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.3)' }, T.s8 + 2.0);
+  // 9. painel do patrão
+  scene('s9', T.s9, T.s10); titleIn('#s9t', T.s9); tl.fromTo('#c3box', { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.3)' }, T.s9 + 0.05);
+  // 10. mapa ao vivo
+  scene('s10', T.s10, T.s11); titleIn('#s10t', T.s10); phoneIn('#s10p', T.s10 + 0.05); drift('#s10i', T.s10 + 0.6, 2.4, -40, 1.1);
+  // 11. gestão: montagem rápida
+  scene('s11', T.s11, T.s12); titleIn('#s11t', T.s11); phoneIn('#s11p', T.s11 + 0.05);
+  const step = (T.s12 - T.s11 - 0.5) / 5;
+  for (let i = 1; i <= 5; i++) {
+    const at = T.s11 + 0.3 + (i - 1) * step;
+    if (i > 1) tl.fromTo('#m' + i, { opacity: 0, x: 120 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power2.out' }, at);
+    tl.fromTo('#l' + i, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: IN }, at).to('#l' + i, { opacity: 0, duration: 0.2 }, at + step - 0.15);
+  }
+  // 12. final
+  show('#s12', T.s12 - 0.2, 0.3);
+  tl.fromTo('#s12logo', { opacity: 0, scale: 0.5, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'back.out(2)' }, T.s12);
+  tl.fromTo('#s12a', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, 64.6);
+  tl.fromTo('#s12b', { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, 65.6);
+  tl.fromTo('#s12cta', { opacity: 0, y: 120, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: IN }, 66.8);
+  tl.to('#s12cta', { scale: 1.04, duration: 0.6, yoyo: true, repeat: 9, ease: 'sine.inOut' }, 67.5);
+  tl.to({}, { duration: 0.01 }, T.end);
+
+  const pickFrame = (c, t) => { const target = c.ws + (t - c.start) * c.speed; const fr = c.frames; let lo = 0, hi = fr.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (fr[mid].t < target) lo = mid + 1; else hi = mid; } return fr[lo].f; };
+  const setClip = async (id, c, t0, t1, t) => { const img = document.getElementById(id); const src = 'file://' + pickFrame(c, Math.max(t0, Math.min(t, t1)));
+    if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; img.style.top = (-c.crop * 2.25) + 'px'; await img.decode().catch(() => {}); } };
+  window.__duration = T.end;
+  window.__seek = async (t) => { tl.seek(t, false);
+    await setClip('c1', CLIPS.drv, T.s5 - 0.3, T.s6, t); await setClip('c2', CLIPS.cli, T.s8 + 1.7, T.s9, t); await setClip('c3', CLIPS.pan, T.s9 - 0.3, T.s10, t); };
+  window.__ready = document.fonts.ready.then(() => Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode().catch(() => {}))));
+</script></body></html>
