@@ -15,6 +15,13 @@ const coords = decode(fx.rotas[0].polyline); const cum = [0]; for (let i = 1; i 
 const at = (m) => { let i = 1; while (i < cum.length - 1 && cum[i] < m) i++; const f = (m - cum[i - 1]) / Math.max(1e-9, cum[i] - cum[i - 1]); const a = coords[i - 1], b = coords[i]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
 const shot = (p, name) => p.screenshot({ path: OUT + name + '.png' });
 const log = (...a) => console.log('[promo]', ...a);
+// toque visível nas gravações (só nesta visita): um círculo azul onde o dedo toca
+const TAPS = `addEventListener('pointerdown', (e) => { const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;left:' + (e.clientX - 24) + 'px;top:' + (e.clientY - 24) + 'px;width:48px;height:48px;border-radius:50%;background:rgba(23,105,232,.35);border:3px solid #1769E8;transition:transform .5s ease-out,opacity .5s ease-out';
+  document.documentElement.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'scale(1.9)'; d.style.opacity = '0'; })); setTimeout(() => d.remove(), 700); }, true);`;
+const typeIn = async (loc, txt) => { await loc.click(); await loc.pressSequentially(txt, { delay: 75 }); };
+const tapOn = async (loc) => { await loc.scrollIntoViewIfNeeded(); await loc.page().waitForTimeout(350); await loc.click(); };
+const scrollSlow = async (pg, px, steps = 30) => { for (let i = 0; i < steps; i++) { await pg.mouse.wheel(0, px / steps); await pg.waitForTimeout(60); } };
 
 /** Gravação de ecrã por CDP (frames na resolução do ecrã, com o tempo de cada frame). */
 async function recorder(page, name) {
@@ -32,6 +39,7 @@ async function recorder(page, name) {
   const browser = await chromium.launch();
   const [lng0, lat0] = at(0);
   const owner = await browser.newContext({ viewport: VP, deviceScaleFactor: DPR, geolocation: { latitude: lat0, longitude: lng0, accuracy: 8 }, permissions: ['geolocation'] });
+  await owner.addInitScript(TAPS);
   const p = await owner.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const api = (url, method = 'POST', body = {}) => p.evaluate(async ([u, m, b]) => { const r = await fetch(u, { method: m, headers: { 'content-type': 'application/json' }, body: m === 'GET' ? undefined : JSON.stringify(b) }); return r.json(); }, [url, method, body]);
@@ -44,18 +52,22 @@ async function recorder(page, name) {
   await p.getByRole('button', { name: 'Criar conta' }).click(); await p.waitForURL('**/app/dashboard');
 
   // 11. registar camião
-  await p.goto(B + '/app/vehicles');
-  await p.getByRole('button', { name: 'Adicionar camião' }).first().click();
-  await p.getByLabel('Matrícula').fill('AFG 734 MP'); await p.getByLabel('Marca').fill('Scania');
+  await p.goto(B + '/app/vehicles'); await p.waitForTimeout(1200);
+  const gc = await recorder(p, 'g-camiao'); await p.waitForTimeout(800);
+  await tapOn(p.getByRole('button', { name: 'Adicionar camião' }).first());
+  await typeIn(p.getByLabel('Matrícula'), 'AFG 734 MP'); await typeIn(p.getByLabel('Marca'), 'Scania');
   await p.waitForTimeout(400); await shot(p, 'p11-camiao');
-  await p.getByRole('button', { name: 'Guardar' }).click(); await p.getByText('AFG 734 MP').first().waitFor();
+  await tapOn(p.getByRole('button', { name: 'Guardar' })); await p.getByText('AFG 734 MP').first().waitFor();
+  await p.waitForTimeout(1500); await gc.stop();
 
   // 12. registar motorista (nome como no BI, telefone, BI) e 14. link + PIN para o WhatsApp
-  await p.goto(B + '/app/drivers');
-  await p.getByRole('button', { name: 'Adicionar motorista' }).first().click();
-  await p.getByLabel('Nome').first().fill('Joaquim Sitoe'); await p.getByLabel('Telefone').fill('843456789'); await p.getByLabel('N.º do BI').fill('110100345678B');
+  await p.goto(B + '/app/drivers'); await p.waitForTimeout(1200);
+  const gm = await recorder(p, 'g-motorista'); await p.waitForTimeout(800);
+  await tapOn(p.getByRole('button', { name: 'Adicionar motorista' }).first());
+  await typeIn(p.getByLabel('Nome').first(), 'Joaquim Sitoe'); await typeIn(p.getByLabel('Telefone'), '843456789'); await typeIn(p.getByLabel('N.º do BI'), '110100345678B');
   await p.waitForTimeout(400); await shot(p, 'p12-motorista');
-  await p.getByRole('button', { name: 'Guardar' }).click();
+  await tapOn(p.getByRole('button', { name: 'Guardar' }));
+  await p.getByText('Joaquim Sitoe').first().waitFor(); await p.waitForTimeout(1500); await gm.stop();
   await p.getByText('Joaquim Sitoe').first().click();
   await p.getByRole('button', { name: 'Gerar link e PIN' }).click();
   await p.getByLabel('PIN (4 a 6 dígitos)').fill('2580');
@@ -64,14 +76,16 @@ async function recorder(page, name) {
   await p.waitForTimeout(500); await shot(p, 'p14-link-motorista');
 
   // 13. criar a viagem
-  await p.goto(B + '/app/trips/new');
-  const pick = async (idx, txt, opt) => { const i = p.getByPlaceholder('Escreva o nome da localidade').nth(idx); await i.fill(txt); await p.getByRole('button', { name: new RegExp('^' + opt) }).first().click(); };
+  await p.goto(B + '/app/trips/new'); await p.waitForTimeout(1500);
+  const gv = await recorder(p, 'g-viagem'); await p.waitForTimeout(800);
+  const pick = async (idx, txt, opt) => { const i = p.getByPlaceholder('Escreva o nome da localidade').nth(idx); await typeIn(i, txt); await p.waitForTimeout(500); await tapOn(p.getByRole('button', { name: new RegExp('^' + opt) }).first()); };
   await pick(0, 'Quel', 'Quelimane'); await pick(1, 'Beir', 'Beira');
-  await p.getByLabel(/^Carga/).fill('30 t de cimento');
-  await p.waitForTimeout(500); await shot(p, 'p13-viagem');
-  await p.getByRole('button', { name: 'Só guardar' }).click();
+  await typeIn(p.getByLabel(/^Carga/), '30 t de cimento');
+  await p.waitForTimeout(1200); await shot(p, 'p13-viagem');
+  await tapOn(p.getByRole('button', { name: 'Só guardar' }));
   await p.waitForURL(/\/app\/trips\/[0-9a-f-]{36}$/); const tripUrl = p.url(); const tripId = tripUrl.split('/').pop();
-  await p.waitForSelector('.maplibregl-canvas');
+  await p.waitForSelector('.maplibregl-canvas'); await p.waitForTimeout(3500); await scrollSlow(p, 500); await p.waitForTimeout(1500);
+  await gv.stop(); await p.evaluate(() => window.scrollTo(0, 0));
   // link e código para o cliente ANTES de o motorista começar (o motorista vê o "ID da viagem")
   await p.getByRole('button', { name: 'Criar link para o cliente' }).click();
   await p.getByText(/FT-/).first().waitFor();
@@ -91,6 +105,7 @@ async function recorder(page, name) {
   // motorista: entra com o link e o PIN, inicia a viagem (GPS liga sozinho)
   const [ls, as] = at(START_M);
   const drvCtx = await browser.newContext({ viewport: VP, deviceScaleFactor: DPR, geolocation: { latitude: as, longitude: ls, accuracy: 6 }, permissions: ['geolocation'] });
+  await drvCtx.addInitScript(TAPS);
   const d = await drvCtx.newPage(); d.on('pageerror', (e) => errs.push('[motorista] ' + e.message));
   await d.goto(link.replace(/^https?:\/\/[^/]+/, B));
   await d.evaluate(() => localStorage.setItem('if_assist_cycle', '9999,9999')); // sem "Está aí?" durante a gravação
@@ -134,6 +149,10 @@ async function recorder(page, name) {
   const r2 = await recorder(p, 'clip-painel'); const t1 = Date.now();
   await drive(PANEL_S);
   await r2.stop();
+  await p.goto(B + '/app/live-map'); await p.waitForSelector('.maplibregl-canvas', { timeout: 15000 }); await drive(4);
+  const gl = await recorder(p, 'g-mapa'); await drive(40); await gl.stop();
+  await p.goto(B + '/app/dashboard'); await p.waitForSelector('.maplibregl-canvas', { timeout: 15000 }); await drive(3);
+  const gd = await recorder(p, 'g-dashboard'); await drive(6); await scrollSlow(p, 700, 40); await drive(4); await gd.stop();
   // abranda para uma velocidade normal antes das capturas paradas (motorista, código, mapa ao vivo)
   V = 75 / 3.6; await drive(25);
   fs.writeFileSync(OUT + 'clip-eventos.json', JSON.stringify({ t0, t1, t2, events, target }));
@@ -152,7 +171,6 @@ async function recorder(page, name) {
 
   // custos (dados de exemplo para o ecrã não ficar vazio)
   const veh = (await api('/api/vehicles', 'GET'))[0];
-  await api('/api/fuel', 'POST', { vehicle_id: veh.id, trip_id: tripId, filled_at: new Date().toISOString(), liters: 320, amount: 27520, odometer_km: 184200, station: 'Galp Quelimane', full_tank: true });
   await api('/api/expenses', 'POST', { trip_id: tripId, category: 'portagem', amount: 450, note: 'Portagem de Nicoadala' });
   await api('/api/maintenance-records', 'POST', { vehicle_id: veh.id, kind: 'Troca de óleo e filtros', done_at: new Date().toISOString().slice(0, 10), odometer_km: 184000, workshop: 'Oficina Central', amount: 12800 });
 
@@ -170,6 +188,29 @@ async function recorder(page, name) {
   for (const [u, n, wait] of [['/app/dashboard', 'p10-painel', '.maplibregl-canvas'], ['/app/live-map', 'p17-mapa-ao-vivo', '.maplibregl-canvas'], ['/app/alerts', 'p18-alertas', null], ['/app/costs', 'p19-custos', null], ['/app/reports', 'p19b-relatorios', null]]) {
     await p.goto(B + u); if (wait) await p.waitForSelector(wait, { timeout: 15000 }); await p.waitForTimeout(3500); await shot(p, n);
   }
+  // gravações: alertas, custos (abastecimento registado pela interface), relatórios
+  await p.goto(B + '/app/alerts'); await p.waitForTimeout(2500);
+  const ga = await recorder(p, 'g-alertas'); await p.waitForTimeout(1500); await scrollSlow(p, 600, 40); await p.waitForTimeout(1500); await ga.stop();
+  await p.goto(B + '/app/costs'); await p.waitForTimeout(2500);
+  const gk = await recorder(p, 'g-custos'); await p.waitForTimeout(1000);
+  await tapOn(p.getByRole('button', { name: 'Adicionar' }).first());
+  await typeIn(p.getByLabel('Litros'), '320'); await typeIn(p.getByLabel('Valor (MZN)'), '27520'); await typeIn(p.getByLabel('Quilometragem'), '184200'); await typeIn(p.getByLabel('Posto'), 'Galp Quelimane');
+  await p.waitForTimeout(500); await tapOn(p.getByRole('button', { name: 'Guardar' }));
+  await p.getByText(/27\s?520/).first().waitFor({ timeout: 10000 }).catch(() => {}); await p.waitForTimeout(2500); await gk.stop();
+  await p.goto(B + '/app/reports'); await p.waitForTimeout(3000);
+  const gr = await recorder(p, 'g-relatorios'); await p.waitForTimeout(1500); await scrollSlow(p, 900, 50); await p.waitForTimeout(1500); await gr.stop();
+  // motorista: confirmar entrega (nome, assinatura) — último passo da viagem
+  await d.goto(link.replace(/^https?:\/\/[^/]+/, B)); await d.getByRole('button', { name: 'Confirmar entrega' }).waitFor({ timeout: 20000 });
+  await d.getByRole('button', { name: 'Confirmar entrega' }).scrollIntoViewIfNeeded(); await d.waitForTimeout(1000);
+  const ge = await recorder(d, 'g-entrega'); await d.waitForTimeout(800);
+  await tapOn(d.getByRole('button', { name: 'Confirmar entrega' }));
+  await typeIn(d.getByLabel('Nome de quem recebeu'), 'Ana Macuácua');
+  const cv = await d.locator('canvas.touch-none').boundingBox();
+  await d.mouse.move(cv.x + 40, cv.y + cv.height * 0.6); await d.mouse.down();
+  for (let i = 0; i <= 40; i++) { const x = cv.x + 40 + i * (cv.width - 80) / 40; const y = cv.y + cv.height * (0.6 - 0.25 * Math.sin(i / 3)); await d.mouse.move(x, y); await d.waitForTimeout(25); }
+  await d.mouse.up(); await d.waitForTimeout(600);
+  await tapOn(d.getByRole('button', { name: 'Terminar viagem' }));
+  await d.waitForTimeout(4000); await ge.stop();
   log('erros de página:', errs.length ? errs.slice(0, 5) : 'nenhum');
   await browser.close();
 })().catch((e) => { console.error('[promo] FALHOU', e); process.exit(1); });
