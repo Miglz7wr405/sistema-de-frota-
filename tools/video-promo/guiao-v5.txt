@@ -8,5 +8,5 @@ Durante a viagem, a app avisa-o em cada distrito, e pergunta se ele está bem.
 No painel, vês o camião a andar, ao vivo: onde está, quanto falta e a hora de chegada.
 Recebes alertas de paragens e atrasos, registas o combustível em meticais, e tens os relatórios prontos.
 Na entrega, o cliente assina no telemóvel do motorista.
-E por fim, o código da viagem: o teu cliente acompanha a carga com este código, sem criar conta.
+E por fim, o código da viagem. Dás este código ao teu cliente. Ele abre o link, mete o código, e vê onde está o camião, quantos quilómetros faltam e a hora de chegada. Sem criar conta.
 insightFrota. Tu conduzes, tu rastreias. Cria a tua conta grátis.

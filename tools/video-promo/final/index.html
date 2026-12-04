@@ -41,7 +41,9 @@
 </style></head>
 
 <style>.ph { position:absolute; left:50%; top:1215px; width:560px; height:1204px; margin-left:-280px; margin-top:-602px; perspective:2000px; opacity:0; }
-.pill.live { background:rgba(8,20,37,.85); color:#fff; }</style></head>
+.pill.live { background:rgba(8,20,37,.85); color:#fff; }
+.hi { position:absolute; border:8px solid var(--success); border-radius:30px; box-shadow:0 0 50px rgba(22,163,106,.75), 0 0 0 4000px rgba(8,20,37,0); opacity:0; z-index:30; }
+.tag { position:absolute; background:var(--success); color:#fff; font-weight:900; font-size:44px; padding:12px 30px; border-radius:999px; box-shadow:0 14px 30px rgba(0,0,0,.4); opacity:0; z-index:31; white-space:nowrap; }</style></head>
 <body><div id="stage"><img id="bg" src="assets/bg-map.jpg"><div id="bgshade"></div>
 <section class="scene" id="s1">
     <img id="s1bg" src="assets/camiao.jpg" style="position:absolute;left:50%;top:50%;height:1920px;width:auto;transform:translate(-50%,-50%) scale(1.18);">
@@ -79,8 +81,18 @@
 <section class="scene" id="s13"><div class="hl" id="s13h" style="top:300px">Relatórios<br><em>prontos.</em></div><div class="ph" id="s13w"><div class="phone" id="s13p"><div class="scr"><img id="c_rel"></div></div></div></section>
 <section class="scene" id="s14"><div class="hl" id="s14h" style="top:300px">Entrega<br><em>assinada.</em></div><div class="ph" id="s14w"><div class="phone" id="s14p"><div class="scr"><img id="c_ent"></div></div></div><div class="pill" id="s14ok" style="top:1690px;margin-left:-200px;background:var(--success);color:#fff">✅ Entregue.</div></section>
 <section class="scene" id="s15"><div class="hl" id="s15h" style="top:300px">O código<br><em>da viagem.</em></div><div class="ph" id="s15w"><div class="phone" id="s15p"><div class="scr"><img id="s15i" src="assets/v-id.png"></div><div id="s15hi" style="position:absolute;left:33px;width:494px;top:851px;height:242px;border-radius:24px;border:6px solid var(--success);box-shadow:0 0 40px rgba(22,163,106,.6);opacity:0"></div></div></div></section>
-<section class="scene" id="s16"><div class="hl" id="s16h" style="top:250px">O cliente<br><em>acompanha.</em></div><div class="sub" id="s16s" style="top:440px">Com o código. Sem criar conta.</div><div class="ph" id="s16w"><div class="phone" id="s16p"><div class="scr"><img src="assets/v-track-codigo.png"></div></div></div>
-    <div class="clip" id="c_cli_box" style="top:540px;height:1060px;opacity:0"><img class="f" id="c_cli"><span class="badge live" style="left:26px;top:26px"><i></i>AO VIVO</span><span class="badge" style="right:26px;top:26px">▶▶ 6×</span></div></section>
+<section class="scene" id="s15b"><div class="hl" id="s15bh" style="top:300px">Dás o código<br><em>ao cliente.</em></div><div class="ph" id="s15bw"><div class="phone" id="s15bp"><div class="scr"><img src="assets/p16-codigo-cliente.png"></div><div class="finger" id="s15bf"></div><div class="ripple" id="s15br"></div></div></div>
+    <div class="chat" id="s15bc" style="top:1080px"><div class="hd"><span class="av">C</span>Cliente</div><div class="msg">Transportes Zambeze: A sua carga Quelimane → Beira está a caminho. Acompanhe aqui: <u>insightfrota.vercel.app/track</u><br>Código da viagem: <b>FT-48R6-ER48</b><small>08:14 ✓✓</small></div></div></section>
+<section class="scene" id="s16"><div class="hl" id="s16h" style="top:300px">Abre o link,<br><em>mete o código.</em></div><div class="ph" id="s16w"><div class="phone" id="s16p"><div class="scr"><img src="assets/v-track-codigo.png"></div><div class="finger" id="s16f"></div><div class="ripple" id="s16r"></div></div></div></section>
+<section class="scene" id="s16c"><div class="hl" id="s16ch" style="top:200px;font-size:104px">O cliente<br><em>vê tudo.</em></div>
+    <div class="pill" id="s16cs" style="top:345px;margin-left:-250px;background:var(--success);color:#fff;font-size:42px;padding:14px 34px">✓ Sem criar conta</div>
+    <div class="clip" id="c_cl2_box" style="top:440px;height:1400px;width:900px;margin-left:-450px;opacity:0"><img class="f" id="c_cl2" style="width:900px"><span class="badge live" style="left:26px;top:26px"><i></i>AO VIVO</span><span class="badge" style="right:26px;top:26px">▶▶ 6×</span></div>
+    <div class="hi" id="hi1" style="left:125px;top:1281px;width:830px;height:227px"></div>
+    <div class="hi" id="hi2" style="left:125px;top:1635px;width:409px;height:209px"></div>
+    <div class="hi" id="hi3" style="left:543px;top:1635px;width:412px;height:209px"></div>
+    <div class="tag" id="tg1" style="left:600px;top:1200px">📍 Onde está</div>
+    <div class="tag" id="tg2" style="left:150px;top:1555px">🛣️ Km que faltam</div>
+    <div class="tag" id="tg3" style="left:575px;top:1555px">🕒 Hora de chegada</div></section>
 <section class="scene" id="s17">
     <div id="s17glow" style="position:absolute;left:540px;top:520px;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,rgba(23,105,232,.55) 0%,transparent 65%)"></div>
     <div class="logo" id="s17logo" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)" style="position:absolute;left:540px;top:520px;transform:translate(-50%,-50%)"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62L18.3 9.38A1 1 0 0 0 17.52 9H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span>insight<b>Frota</b></span></div>
@@ -96,7 +108,7 @@
 <script src="../node_modules/gsap/dist/gsap.min.js"></script>
 <script src="assets/clips.js"></script>
 <script>
-  const T = { s1: 0, s2: 8.0, s3: 16.3, s4: 20.6, s5: 23.1, s6: 24.8, s7: 31.3, s8: 40.0, s9: 45.4, s10: 47.3, s11: 53.7, s12: 56.6, s13: 58.9, s14: 60.6, s15: 64.0, s16: 66.6, s17: 71.1, end: 80.0 };
+  const T = { s1: 0, s2: 8.0, s3: 16.3, s4: 20.6, s5: 23.1, s6: 24.8, s7: 31.3, s8: 40.0, s9: 45.4, s10: 47.3, s11: 53.7, s12: 56.6, s13: 58.9, s14: 60.6, s15: 64.0, s15b: 65.65, s16: 67.25, s16c: 69.25, s17: 75.0, end: 83.9 };
   const EXP = 'expo.out', OUT = 'power2.in', SOFT = 'power2.inOut', IN = 'back.out(1.7)';
   const tl = gsap.timeline({ paused: true });
   const on = (id, at, d = 0.25) => tl.to(id, { opacity: 1, duration: d, ease: 'power1.out' }, at);
@@ -150,26 +162,39 @@
   // 14. entrega
   wipe('#w2', T.s14); inside('s14', T.s14, T.s15); pop('#s14ok', T.s14 + CLIPS.ent.okAt);
   // 15. código da viagem (dentro do sistema)
-  wipe('#w1', T.s15); inside('s15', T.s15, T.s16);
-  tl.fromTo('#s15hi', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: EXP }, 65.0).to('#s15hi', { opacity: 0.4, duration: 0.3, yoyo: true, repeat: 3 }, 65.4);
+  wipe('#w1', T.s15); inside('s15', T.s15, T.s15b);
+  tl.fromTo('#s15hi', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.4, ease: EXP }, 64.75).to('#s15hi', { opacity: 0.4, duration: 0.25, yoyo: true, repeat: 3 }, 65.1);
   // 16. o cliente acompanha (último)
-  scene('s16', T.s16, T.s17); hl('#s16h', T.s16 + 0.05); tl.fromTo('#s16s', { opacity: 0 }, { opacity: 1, duration: 0.3 }, T.s16 + 0.4);
-  phone('#s16w', '#s16p', T.s16 + 0.05, 1.6); tl.to('#s16w', { opacity: 0, scale: 0.85, duration: 0.25, ease: OUT }, T.s16 + 1.3);
-  tl.fromTo('#c_cli_box', { opacity: 0, y: 200, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, T.s16 + 1.35);
+  // 15b. dás o código ao cliente: o cartão de partilha do painel → WhatsApp (texto igual ao da app)
+  inside('s15b', T.s15b, T.s16); tap('#s15bf', '#s15br', 115, 293, 65.75);
+  tl.to('#s15bw', { opacity: 0.25, duration: 0.3 }, 66.4);
+  tl.fromTo('#s15bc', { opacity: 0, y: 160, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: EXP }, 66.35);
+  // 16. o cliente abre o link e mete o código
+  inside('s16', T.s16, T.s16c); tap('#s16f', '#s16r', 200, 263, 68.25);
+  // 16c. o cliente vê: onde está, km que faltam, hora de chegada — sem criar conta (página pública real, ao vivo)
+  wipe('#w2', T.s16c); scene('s16c', T.s16c, T.s17); hl('#s16ch', T.s16c + 0.05);
+  tl.fromTo('#c_cl2_box', { opacity: 0, y: 200, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, T.s16c + 0.1);
+  const mark = (h, g, at) => { tl.fromTo(h, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.35, ease: EXP }, at); pop(g, at + 0.05); };
+  mark('#hi1', '#tg1', 69.6); tl.to('#hi1', { opacity: 0.35, duration: 0.3 }, 70.75);
+  mark('#hi2', '#tg2', 70.85); tl.to('#hi2', { opacity: 0.35, duration: 0.3 }, 72.0);
+  mark('#hi3', '#tg3', 72.1);
+  tl.to(['#hi1', '#hi2'], { opacity: 1, duration: 0.3 }, 73.0);
+  pop('#s16cs', 73.15);
   // 17. final
   wipe('#w1', T.s17); on('#s17', T.s17, 0.2);
   tl.fromTo('#s17glow', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 1.2, ease: EXP }, T.s17 + 0.2).to('#s17glow', { scale: 1.1, duration: 1.2, yoyo: true, repeat: 5, ease: 'sine.inOut' }, T.s17 + 1.4);
-  tl.fromTo('#s17logo', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)' }, 71.2);
-  tl.fromTo('#s17a', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, 72.6);
-  tl.fromTo('#s17b', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, 73.6);
-  tl.fromTo('#s17cta', { opacity: 0, y: 160, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, 75.0);
-  tl.to('#s17cta', { scale: 1.03, duration: 0.6, yoyo: true, repeat: 6, ease: 'sine.inOut' }, 75.8);
+  tl.fromTo('#s17logo', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2)' }, T.s17 + 0.1);
+  tl.fromTo('#s17a', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, T.s17 + 1.5);
+  tl.fromTo('#s17b', { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: EXP }, T.s17 + 2.5);
+  tl.fromTo('#s17cta', { opacity: 0, y: 160, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: EXP }, T.s17 + 3.95);
+  tl.to('#s17cta', { scale: 1.03, duration: 0.6, yoyo: true, repeat: 6, ease: 'sine.inOut' }, T.s17 + 4.7);
   tl.to({}, { duration: 0.01 }, T.end);
 
   const pickFrame = (c, t) => { const target = c.ws + (t - c.start) * c.speed; const fr = c.frames; let lo = 0, hi = fr.length - 1;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (fr[mid].t < target) lo = mid + 1; else hi = mid; } return fr[lo].f; };
-  const W = { drv: 940, pan: 940, cli: 940 };
-  const WIN = { reg: [T.s3, T.s4], cam: [T.s4, T.s5], mot: [T.s5, T.s6], via: [T.s6, T.s7], drv: [T.s8, T.s9], pan: [T.s10, T.s11], ale: [T.s11, T.s12], cus: [T.s12, T.s13], rel: [T.s13, T.s14], ent: [T.s14, T.s15], cli: [T.s16 + 1.3, T.s17] };
+  const W = { drv: 940, pan: 940, cl2: 900 };
+  CLIPS.cl2 = Object.assign({}, CLIPS.cli, { start: T.s16c, ws: 10, crop: 115 });
+  const WIN = { reg: [T.s3, T.s4], cam: [T.s4, T.s5], mot: [T.s5, T.s6], via: [T.s6, T.s7], drv: [T.s8, T.s9], pan: [T.s10, T.s11], ale: [T.s11, T.s12], cus: [T.s12, T.s13], rel: [T.s13, T.s14], ent: [T.s14, T.s15], cl2: [T.s16c, T.s17] };
   const setClip = async (k, t0, t1, t) => { const c = CLIPS[k]; const img = document.getElementById('c_' + k); const src = 'file://' + pickFrame(c, Math.max(t0, Math.min(t, t1)));
     if (img.dataset.src !== src) { img.dataset.src = src; img.src = src; if (W[k]) img.style.top = (-c.crop * W[k] / 400) + 'px'; await img.decode().catch(() => {}); } };
   window.__duration = T.end;

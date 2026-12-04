@@ -29,7 +29,7 @@ Resultado: `docs/video/insightFrota-motoristas-vertical.mp4` (1080×1920, 60 fps
 - **Resultado:** `docs/video/insightFrota-video-completo.mp4` (1080×1920, 60 fps, 1 min 56 s). Os clips em movimento estão acelerados (5× e 7×), e o vídeo diz isso no selo "▶▶".
 
 ## VÍDEO FINAL (v5, o que vale): `docs/video/insightFrota-anuncio.mp4`
-Vídeo **narrado** de 80 s, 1080×1920, 60 fps. A voz explica o sistema; não é só música. O guião está em `guiao-v5.txt` e a narração em `narracao-v5-afonso.mp3` (ElevenLabs, Afonso pt-PT, uma só geração, 1 035 créditos).
+Vídeo **narrado** de 84 s (v5.3; era 80 s), 1080×1920, 60 fps. A voz explica o sistema; não é só música. O guião está em `guiao-v5.txt` e a narração em `narracao-v5-afonso.mp3` (ElevenLabs, Afonso pt-PT, uma só geração, 1 035 créditos).
 Ordem, seguindo a voz palavra a palavra (tempos da transcrição Scribe, que custou 0 créditos):
 1. **Apresentação:** "Apresentamos o insightFrota: o sistema de GPS…", sobre o camião.
 2. **Para que serve:** onde está, quanto falta, motoristas, alertas, custos.
@@ -63,3 +63,8 @@ Tudo o que aparece são ecrãs e gravações reais (`bash scripts/promo-video.sh
   - As duas frases novas estão em `narracao-v5.1-correcao-afonso.mp3` (uma só geração, 86 créditos) e substituem os trechos 15,45–19,75 s e 69,30–71,50 s da narração. "Cria a tua conta grátis." passou para os 75,05 s.
   - No registo, o campo "Nome da empresa" foi tirado das imagens: a faixa de 78 px desse campo foi cortada e o resto do formulário subiu. Também se cortaram o trecho em que se escreve nesse campo e o "A carregar…" do painel.
 - **Render:** `node render-final.cjs`. A mistura de som está no comentário no fim do ficheiro.
+- **v5.3 (pedido do proprietário: explicar melhor o código no fim):**
+  - frase nova em `narracao-v5.3-codigo-afonso.mp3` (uma só geração, 184 créditos): "E por fim, o código da viagem. Dás este código ao teu cliente. Ele abre o link, mete o código, e vê onde está o camião, quantos quilómetros faltam e a hora de chegada. Sem criar conta." Entra aos 64,10 s (ganho 0,70 para igualar a voz antiga) e substitui o trecho 64,1–70,75 s; o final ("insightFrota. Tu conduzes…") passa de 71,10 s para 75,00 s. O vídeo tem agora 83,9 s.
+  - cenas novas: o código no ecrã do motorista (64,0) → "Dás o código ao cliente." com o cartão de partilha do painel e a mensagem do WhatsApp com o texto real da app (65,65) → "Abre o link, mete o código." (67,25) → "O cliente vê tudo." com a página pública ao vivo e marcas em **Onde está**, **Km que faltam** e **Hora de chegada**, ao ritmo da voz, e "✓ Sem criar conta" (69,25) → final (75,0).
+  - no cartão de partilha, o link da captura local foi trocado pelo endereço real (`insightfrota.vercel.app/track?c…`).
+  - música: `python3 musica.py 83.9 musica.wav 16.3 75.0`; efeitos: `python3 sfx.py 83.9 sfx.wav "w:7.7,w:16.0,w:20.3,w:22.8,w:24.5,w:31.0,i:37.9,w:39.7,w:47.0,w:53.4,w:56.3,w:58.6,w:60.3,w:63.7,w:65.35,w:66.95,w:68.9,w:74.7,i:75.1"`; mistura igual à v5.2 com `whole_dur=83.9`.
