@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api/client';
 
 export type Me = {
-  user: { id: string; fullName: string; email: string; isPlatformAdmin: boolean } | null;
+  user: { id: string; fullName: string; email: string | null; phone: string | null; isPlatformAdmin: boolean } | null;
   activeOrgId: string | null; role: 'owner' | 'admin' | 'dispatcher' | 'viewer' | null;
   orgs: { id: string; name: string; role: string }[]; emailRecovery: boolean; serverTime: string;
 };

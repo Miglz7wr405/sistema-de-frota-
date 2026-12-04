@@ -14,7 +14,11 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
   page.on('pageerror', (e) => errs.push(`[pageerror] ${e.message.slice(0, 300)}`));
   page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/api/')) errs.push(`[http ${r.status()}] ${r.request().method()} ${r.url()}`); });
   const step = async (name, fn) => { try { await fn(); console.log('OK  ', name); } catch (e) { failures++; console.log('FAIL', name, e.message.split('\n')[0]); } await page.screenshot({ path: SHOT + name + '.png' }); };
-  const email = `e2e${Date.now()}@teste.mz`;
+  // conta nova = nome + telemóvel de Moçambique + palavra-passe + BI (ADR-032); números únicos por execução
+  const uniq = String(Date.now()).slice(-7);
+  const phone = '84' + uniq, phoneE164 = '+25884' + uniq, bi = '11010' + uniq + 'M';
+  const phone2 = '86' + uniq, bi2 = '11020' + uniq + 'R';
+  const mobileShot = async (pg, name) => { await pg.waitForTimeout(300); await pg.screenshot({ path: SHOT + name + '.png' }); };
   await step('01-landing', async () => { await page.goto(B + '/'); await page.getByText('Criar conta grátis').first().waitFor(); });
   await step('01b-landing-telemovel', async () => {
     // página inicial no telemóvel: fotografia no topo, faixa do código que abre o acompanhamento, sem scroll lateral
@@ -30,13 +34,63 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
   });
   await step('02-registo', async () => {
     await page.goto(B + '/register');
+    // só 4 campos: nome, número de telefone (+258 fixo), "Criar uma palavra-passe" e número de BI
+    if (await page.getByLabel('E-mail').count()) throw new Error('o registo não deve pedir e-mail');
     await page.getByLabel('Nome completo').fill('Miguel Teste');
-    await page.getByLabel('E-mail').fill(email);
-    await page.getByLabel('Palavra-passe').fill('segredo-123');
-    await page.getByLabel('Nome da empresa').fill('Transportes E2E');
+    await page.getByLabel('Número de telefone').fill('+44 7700 900123');
+    await page.getByLabel('Criar uma palavra-passe').fill('segredo-123');
+    await page.getByLabel('Número de BI').fill(bi.toLowerCase());
+    await page.getByRole('button', { name: 'Criar conta' }).click();
+    await page.getByText('Use um número de Moçambique').first().waitFor(); // número estrangeiro: recusado já no ecrã
+    await page.getByLabel('Número de telefone').fill(phone.replace(/^(\d{2})(\d{3})/, '$1 $2 '));
     await page.getByRole('button', { name: 'Criar conta' }).click();
     await page.waitForURL('**/app/dashboard', { timeout: 15000 });
     await page.getByText('Camiões').first().waitFor();
+    const me = await page.evaluate(async () => (await fetch('/api/auth/me')).json());
+    if (me.user.phone !== phoneE164) throw new Error('telefone guardado: ' + me.user.phone);
+  });
+  await step('02b-entrar-e-recuperar-telemovel', async () => {
+    const mc = await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: Number(process.env.E2E_DPR || 1) });
+    const mp = await mc.newPage();
+    // ecrã "Criar conta" no telemóvel (preenchido, palavra-passe visível pelo botão do olho)
+    await mp.goto(B + '/register');
+    await mp.getByLabel('Nome completo').fill('Ana Macuácua');
+    await mp.getByLabel('Número de telefone').fill('86 ' + uniq.slice(0, 3) + ' ' + uniq.slice(3));
+    await mp.getByLabel('Criar uma palavra-passe').fill('antiga-123');
+    await mp.getByLabel('Mostrar palavra-passe').click();
+    await mp.getByLabel('Número de BI').fill(bi2);
+    await mobileShot(mp, '02c-criar-conta-telemovel');
+    await mp.getByRole('button', { name: 'Criar conta' }).click();
+    await mp.waitForURL('**/app/dashboard', { timeout: 15000 });
+    await mc.clearCookies();
+    // Entrar: só número + palavra-passe
+    await mp.goto(B + '/login');
+    if (await mp.getByLabel('E-mail').count()) throw new Error('o login não deve pedir e-mail');
+    await mp.getByLabel('Número de telefone').fill(phone);
+    await mp.getByLabel('Palavra-passe', { exact: true }).fill('errada-999');
+    await mp.getByRole('button', { name: 'Entrar', exact: true }).click();
+    await mp.getByText('Número de telefone ou palavra-passe incorretos.').waitFor();
+    await mp.getByLabel('Palavra-passe', { exact: true }).fill('segredo-123');
+    await mobileShot(mp, '02d-entrar-telemovel');
+    await mp.getByRole('button', { name: 'Entrar', exact: true }).click();
+    await mp.waitForURL('**/app/dashboard', { timeout: 15000 });
+    await mc.clearCookies();
+    // Esqueci-me: telefone + BI → nova palavra-passe → entra logo
+    await mp.goto(B + '/login'); await mp.getByRole('link', { name: 'Esqueci-me da palavra-passe' }).click();
+    await mp.waitForURL('**/forgot-password');
+    await mp.getByLabel('Número de telefone').fill(phone2);
+    await mp.getByLabel('Número de BI').fill(bi); // BI de outra conta
+    await mp.getByLabel('Criar uma nova palavra-passe').fill('nova-12345');
+    await mp.getByRole('button', { name: 'Recuperar conta' }).click();
+    await mp.getByText('não correspondem a nenhuma conta').waitFor();
+    await mp.getByLabel('Número de BI').fill(bi2);
+    await mobileShot(mp, '02e-recuperar-telemovel');
+    await mp.getByRole('button', { name: 'Recuperar conta' }).click();
+    await mp.waitForURL('**/app/dashboard', { timeout: 15000 });
+    await mc.clearCookies();
+    const old = await mp.evaluate(async (ph) => (await fetch('/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ phone: ph, password: 'antiga-123' }) })).status, phone2);
+    if (old !== 401) throw new Error('a palavra-passe antiga devia deixar de servir: ' + old);
+    await mc.close();
   });
   await step('03-dashboard-mapa', async () => {
     await page.getByRole('link', { name: 'Rastrear viagem' }).waitFor(); await page.waitForSelector('.maplibregl-canvas', { timeout: 15000 }); const bb = await page.locator('.maplibregl-canvas').first().boundingBox(); if (bb.height < 200) throw new Error('mapa com altura ' + bb.height); });
@@ -502,7 +556,7 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
       if (r.pay.status !== 'aprovado') throw new Error('o comprovativo suspeito devia passar: ' + JSON.stringify(r.pay));
       const st = async () => (await db.query('select status from trips where id = $1', [r.trip])).rows[0].status;
       if (await st() !== 'em_viagem') throw new Error('a viagem paga devia ter começado');
-      await db.query(`update app_users set is_platform_admin = true where email = $1`, [email]);
+      await db.query(`update app_users set is_platform_admin = true where phone = $1`, [phoneE164]);
       await page.goto(B + '/platform'); await page.getByTestId('ia-estado').waitFor();
       const ok = page.getByTestId('pagamento').filter({ hasText: 'E2E45H7GT2' });
       await ok.getByText('Aprovado · pela IA').waitFor();

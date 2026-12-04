@@ -4,6 +4,7 @@ import { many, one } from '../db.js';
 import { requireMember, asMember, ADMIN, audit } from '../auth.js';
 import { randomToken, sha256 } from '../crypto.js';
 import { publicBase } from './auth.js';
+import { mzMobile } from '../phone.js';
 
 route('GET', '/api/org', async (req) => {
   const m = await requireMember(req);
@@ -56,23 +57,28 @@ route('PATCH', '/api/org', async (req) => {
 route('GET', '/api/org/members', async (req) => {
   const m = await requireMember(req);
   return ok(await asMember(m, async (c) => ({
-    members: await many(c, `select mm.id, mm.role, mm.created_at, u.id as user_id, u.full_name, u.email from organization_members mm
+    members: await many(c, `select mm.id, mm.role, mm.created_at, u.id as user_id, u.full_name, u.email, u.phone from organization_members mm
                             join app_users u on u.id = mm.user_id where mm.organization_id = $1 order by mm.created_at`, [m.orgId]),
     invites: m.role === 'owner' || m.role === 'admin'
-      ? await many(c, 'select id, email, role, expires_at, accepted_at, created_at from organization_invites where organization_id = $1 and accepted_at is null order by created_at desc', [m.orgId])
+      ? await many(c, 'select id, email, phone, role, expires_at, accepted_at, created_at from organization_invites where organization_id = $1 and accepted_at is null order by created_at desc', [m.orgId])
       : [],
   })));
 });
 
 route('POST', '/api/org/invites', async (req) => {
   const m = await requireMember(req, ADMIN);
-  const b = parse(z.object({ email: z.string().email(), role: z.enum(['admin', 'dispatcher', 'viewer']) }), req.body);
+  // convite por telefone de Moçambique (contas por telefone, ADR-032); e-mail ainda aceite para contas antigas
+  const b = parse(z.object({ phone: z.string().max(40).optional(), email: z.string().email().optional(), role: z.enum(['admin', 'dispatcher', 'viewer']) }), req.body);
+  const phone = b.phone ? mzMobile(b.phone) : null;
+  if (b.phone && !phone) throw new HttpError(400, 'telefone_invalido');
+  if (!phone && !b.email) throw new HttpError(400, 'telefone_invalido');
+  const email = phone ? null : b.email!.toLowerCase();
   const token = randomToken(32);
   const inv = await asMember(m, async (c) => {
-    await c.query('delete from organization_invites where organization_id = $1 and email = $2 and accepted_at is null', [m.orgId, b.email.toLowerCase()]);
-    const r = await one<{ id: string }>(c, `insert into organization_invites (organization_id, email, role, token_hash, invited_by, expires_at)
-                         values ($1, $2, $3, $4, $5, now() + interval '7 days') returning id`, [m.orgId, b.email.toLowerCase(), b.role, sha256(token), m.userId]);
-    await audit(c, m, 'membro.convidar', 'organization_invites', r!.id, { email: b.email, role: b.role });
+    await c.query(`delete from organization_invites where organization_id = $1 and accepted_at is null and ${phone ? 'phone' : 'email'} = $2`, [m.orgId, phone ?? email]);
+    const r = await one<{ id: string }>(c, `insert into organization_invites (organization_id, email, phone, role, token_hash, invited_by, expires_at)
+                         values ($1, $2, $3, $4, $5, $6, now() + interval '7 days') returning id`, [m.orgId, email, phone, b.role, sha256(token), m.userId]);
+    await audit(c, m, 'membro.convidar', 'organization_invites', r!.id, { phone, email, role: b.role });
     return r;
   });
   // O link é devolvido para o dono enviar (WhatsApp/e-mail). Sem serviço de e-mail não fingimos que foi enviado.

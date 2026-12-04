@@ -62,6 +62,16 @@ export function toE164(raw: string): string | null {
   return null;
 }
 
+/** Telemóvel de Moçambique (contas): "84 123 4567", "+258…", "258…" → "+2588XXXXXXXX"; outro número → null. */
+export function toMzMobile(raw: string): string | null {
+  const d = raw.replace(/\D/g, '').replace(/^00/, '');
+  const m = d.match(/^(?:258)?(8[2-7]\d{7})$/);
+  return m ? '+258' + m[1] : null;
+}
+/** BI moçambicano normalizado (sem espaços, maiúsculas); válido se 12 algarismos + 1 letra. */
+export const normBi = (v: string) => v.replace(/\s+/g, '').toUpperCase();
+export const isBi = (v: string) => /^\d{12}[A-Z]$/.test(normBi(v));
+
 export type Freshness = 'atual' | 'desatualizada' | 'sem_sinal' | 'sem_dados';
 export function freshnessOf(d: Date | string | number | null | undefined, now: number = Date.now(), currentS = 120, staleS = 900): Freshness {
   if (d == null) return 'sem_dados';

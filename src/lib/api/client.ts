@@ -41,7 +41,7 @@ export function errorMessage(e: unknown): string {
   if (e.status === 0) return t.errors.network;
   if (e.code === 'validacao') { const f = invalidFields(e.details); if (f) return t.errors.fieldInvalid(f); }
   const map: Record<string, string> = {
-    nao_autenticado: t.errors.unauthorized, sem_permissao: t.errors.forbidden, duplicado: t.errors.conflict, email_existente: t.errors.emailTaken,
+    nao_autenticado: t.errors.unauthorized, sem_permissao: t.errors.forbidden, duplicado: t.errors.conflict, email_existente: t.errors.emailTaken, telefone_existente: t.errors.phoneTaken, bi_existente: t.errors.biTaken, telefone_invalido: t.errors.phoneInvalid, bi_invalido: t.errors.biInvalid, dados_nao_conferem: t.errors.recoverFailed,
     validacao: t.errors.validation, dados_invalidos: t.errors.validation, demasiados_pedidos: t.errors.rateLimited,
     transicao_invalida: t.errors.invalidTransition, limite_plano: t.errors.planLimit, viagem_sem_camiao_ou_motorista: t.errors.tripNoAssets,
     motivo_obrigatorio: t.errors.reasonRequired, ultimo_owner: t.errors.lastOwner, credenciais_invalidas: t.errors.invalidCredentials,

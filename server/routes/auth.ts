@@ -4,12 +4,21 @@ import { getPool, withTx, many } from '../db.js';
 import { getMember, sessionCookie, SESSION_HOURS, limitOr429 } from '../auth.js';
 import { checkPassword, hashPassword, randomToken, sha256, ipHash, dummyHash } from '../crypto.js';
 import { sendEmail, emailConfigured } from '../email.js';
+import { mzMobile, normBi, BI_RE } from '../phone.js';
 
-const phone = z.string().regex(/^\+[1-9]\d{7,14}$/).optional().or(z.literal(''));
-const RegisterSchema = z.object({
-  email: z.string().email().max(200), password: z.string().min(8).max(200), fullName: z.string().min(2).max(120),
-  orgName: z.string().min(2).max(120), phone, province: z.string().max(60).optional(),
+// Conta por telefone (ADR-032): nome, telefone de Moçambique, palavra-passe e número de BI.
+const mzPhoneField = z.string().max(40).transform((v, ctx) => {
+  const p = mzMobile(v); if (!p) { ctx.addIssue({ code: 'custom', message: 'telefone_invalido' }); return z.NEVER; } return p;
 });
+const biField = z.string().max(40).transform(normBi).refine((v) => BI_RE.test(v), 'bi_invalido');
+const RegisterSchema = z.object({ fullName: z.string().trim().min(2).max(120), phone: mzPhoneField, password: z.string().min(8).max(200), bi: biField });
+// erro de validação do telefone → código próprio (o ecrã mostra "use um número de Moçambique")
+function parsePhoneFirst<T>(schema: z.ZodType<T>, body: unknown): T {
+  const r = schema.safeParse(body);
+  if (!r.success && r.error.issues.some((i) => i.message === 'telefone_invalido')) throw new HttpError(400, 'telefone_invalido');
+  if (!r.success && r.error.issues.some((i) => i.message === 'bi_invalido')) throw new HttpError(400, 'bi_invalido');
+  return parse(schema, body);
+}
 
 async function createSession(userId: string, ua: string | undefined) {
   const token = randomToken(32);
@@ -20,15 +29,16 @@ async function createSession(userId: string, ua: string | undefined) {
 }
 
 route('POST', '/api/auth/register', async (req) => {
+  const b = parsePhoneFirst(RegisterSchema, req.body); // dados mal escritos não gastam tentativas (não criam nada)
   await limitOr429(`register:${ipHash(req.ip)}`, 3600, 10);
-  const b = parse(RegisterSchema, req.body);
   const hash = await hashPassword(b.password);
   const c = await getPool().connect();
   let userId: string;
   try {
-    userId = (await c.query('select * from auth_register($1,$2,$3,$4,$5,$6)', [b.email.toLowerCase(), hash, b.fullName, b.orgName, b.phone ?? '', b.province ?? ''])).rows[0].user_id;
+    userId = (await c.query('select * from auth_register_phone($1,$2,$3,$4)', [b.phone, hash, b.fullName, b.bi])).rows[0].user_id;
   } catch (e) {
-    if ((e as { code?: string }).code === '23505') throw new HttpError(409, 'email_existente');
+    const pe = e as { code?: string; constraint?: string };
+    if (pe.code === '23505') throw new HttpError(409, pe.constraint === 'app_users_bi_uq' ? 'bi_existente' : 'telefone_existente');
     throw e;
   } finally { c.release(); }
   const token = await createSession(userId, req.headers['user-agent']);
@@ -36,12 +46,18 @@ route('POST', '/api/auth/register', async (req) => {
 });
 
 route('POST', '/api/auth/login', async (req) => {
-  const b = parse(z.object({ email: z.string().email(), password: z.string().min(1).max(200) }), req.body);
+  // entra com telefone + palavra-passe; contas antigas (só com e-mail) ainda entram se escreverem o e-mail no mesmo campo
+  const b = parse(z.object({ phone: z.string().min(1).max(200), password: z.string().min(1).max(200) }), req.body);
+  const legacyEmail = b.phone.includes('@') ? b.phone.trim().toLowerCase() : null;
+  const phone = legacyEmail ? null : mzMobile(b.phone);
+  if (!legacyEmail && !phone) throw new HttpError(400, 'telefone_invalido');
   await limitOr429(`login:${ipHash(req.ip)}`, 900, 20);
-  await limitOr429(`login:${b.email.toLowerCase()}`, 900, 10);
+  await limitOr429(`login:${legacyEmail ?? phone}`, 900, 10);
   const c = await getPool().connect();
   let u: { id: string; password_hash: string } | undefined;
-  try { u = (await c.query('select * from auth_user_by_email($1)', [b.email.toLowerCase()])).rows[0]; } finally { c.release(); }
+  try {
+    u = (await c.query(legacyEmail ? 'select * from auth_user_by_email($1)' : 'select * from auth_user_by_phone($1)', [legacyEmail ?? phone])).rows[0];
+  } finally { c.release(); }
   // compara sempre (mesmo sem utilizador) para não revelar contas por tempo de resposta
   const good = await checkPassword(b.password, u?.password_hash ?? dummyHash());
   if (!u || !good) throw new HttpError(401, 'credenciais_invalidas');
@@ -58,11 +74,13 @@ route('POST', '/api/auth/logout', async (req) => {
 route('GET', '/api/auth/me', async (req) => {
   const m = await getMember(req);
   if (!m) return ok({ user: null });
-  const orgs = await withTx({ userId: m.userId }, (c) =>
-    many(c, `select o.id, o.name, mm.role from organization_members mm join organizations o on o.id = mm.organization_id
-             where mm.user_id = $1 and o.deleted_at is null order by o.name`, [m.userId]));
+  const [orgs, me] = await withTx({ userId: m.userId }, async (c) => [
+    await many(c, `select o.id, o.name, mm.role from organization_members mm join organizations o on o.id = mm.organization_id
+             where mm.user_id = $1 and o.deleted_at is null order by o.name`, [m.userId]),
+    (await many<{ phone: string | null }>(c, 'select phone from app_users where id = $1', [m.userId]))[0],
+  ] as const);
   return ok({
-    user: { id: m.userId, fullName: m.fullName, email: m.email, isPlatformAdmin: m.isPlatformAdmin },
+    user: { id: m.userId, fullName: m.fullName, email: m.email, phone: me?.phone ?? null, isPlatformAdmin: m.isPlatformAdmin },
     activeOrgId: m.orgId, role: m.role, orgs, emailRecovery: emailConfigured(), serverTime: new Date().toISOString(),
   });
 });
@@ -94,6 +112,22 @@ route('POST', '/api/auth/forgot', async (req) => {
       `Para definir uma nova palavra-passe, abra este link (válido 1 hora):\n${link}\n\nSe não pediu, ignore esta mensagem.`);
   }
   return ok({ ok: true }); // resposta igual exista ou não a conta
+});
+
+// Recuperar a conta com telefone + número de BI (ADR-032). ⚠️ O BI não é segredo forte: limites apertados,
+// erro igual exista ou não a conta, sessões antigas terminadas, registo em audit_logs.
+// ⚠️ DEPENDÊNCIA EXTERNA (futuro): juntar um código por SMS quando houver fornecedor de SMS (custo).
+route('POST', '/api/auth/recover', async (req) => {
+  const b = parsePhoneFirst(z.object({ phone: mzPhoneField, bi: biField, password: z.string().min(8).max(200) }), req.body);
+  await limitOr429(`recover:${ipHash(req.ip)}`, 3600, 5);
+  await limitOr429(`recover:${b.phone}`, 3600, 3);
+  const hash = await hashPassword(b.password);
+  const c = await getPool().connect();
+  let userId: string | null;
+  try { userId = (await c.query('select auth_password_reset_bi($1, $2, $3) as id', [b.phone, b.bi, hash])).rows[0].id; } finally { c.release(); }
+  if (!userId) throw new HttpError(400, 'dados_nao_conferem');
+  const token = await createSession(userId, req.headers['user-agent']);
+  return ok({ ok: true }, 200, { 'set-cookie': sessionCookie(token, SESSION_HOURS * 3600) });
 });
 
 route('POST', '/api/auth/reset', async (req) => {

@@ -47,8 +47,9 @@ async function recorder(page, name) {
   // 9. criar conta
   await p.goto(B + '/register'); await p.waitForTimeout(1200);
   const gReg = await recorder(p, 'g-registo'); await p.waitForTimeout(800);
-  await typeIn(p.getByLabel('Nome completo'), 'Carlos Mondlane'); await typeIn(p.getByLabel('E-mail'), 'carlos@transportes.mz');
-  await typeIn(p.getByLabel('Palavra-passe'), 'segredo-123'); await typeIn(p.getByLabel('Nome da empresa'), 'Transportes Zambeze');
+  // conta nova (ADR-032): nome, número de telefone (+258), "Criar uma palavra-passe" e número de BI
+  await typeIn(p.getByLabel('Nome completo'), 'Carlos Mondlane'); await typeIn(p.getByLabel('Número de telefone'), '84 734 2190');
+  await typeIn(p.getByLabel('Criar uma palavra-passe'), 'segredo-123'); await typeIn(p.getByLabel('Número de BI'), '110102734219B');
   await p.waitForTimeout(300); await shot(p, 'p09-registo');
   await tapOn(p.getByRole('button', { name: 'Criar conta' })); await p.waitForURL('**/app/dashboard');
   await p.waitForTimeout(2500); await gReg.stop();

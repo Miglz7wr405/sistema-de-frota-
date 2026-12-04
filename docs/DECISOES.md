@@ -339,3 +339,22 @@ Se o alojamento escolhido não suportar proxy para um domínio externo, usa-se u
   - o plano grátis do Gemini Live tem limites de sessões e de minutos por dia;
   - a voz pode ter sotaque brasileiro (o modelo é instruído a falar português de Moçambique/Portugal);
   - o som, a latência e o reconhecimento só se validam num telemóvel real. Na Plataforma, o botão "Testar a chave Gemini" confirma a chave, o modelo e o token.
+
+## ADR-032 — Conta por número de telefone de Moçambique, palavra-passe e BI (2026-12-04)
+- **Pedido do proprietário:** criar conta só com **nome completo, número de telefone moçambicano, "Criar uma palavra-passe" e número de BI**; entrar só com **número + palavra-passe**; recuperar a conta com o **número de BI** ("Esqueci-me da palavra-passe").
+- **Telefone:** só telemóveis de Moçambique: 9 algarismos a começar por 82–87, com ou sem `+258`/`258`/`00258`. Guardado em E.164 (`+2588XXXXXXXX`). A regra está em `server/phone.ts` (servidor) e `toMzMobile` em `src/lib/format` (ecrã). Outro número → `400 telefone_invalido`.
+- **BI:** 12 algarismos + 1 letra (o mesmo formato dos motoristas), sem espaços e em maiúsculas. Coluna `app_users.bi_number`, **não concedida à `app_api`**: só as funções `security definer` a leem/escrevem.
+- **Migração 0022:**
+  - `email` passa a opcional (as contas antigas mantêm-no);
+  - índices únicos parciais em `phone` e `bi_number`;
+  - funções `auth_register_phone`, `auth_user_by_phone`, `auth_password_reset_bi`;
+  - convites de membros passam a poder ser por telefone (`organization_invites.phone`), e `auth_invite_accept` aceita se o telefone **ou** o e-mail do convite for o da conta.
+  - A migração pára com mensagem clara se já houver telefones repetidos em `app_users` (não mexe em dados).
+- **Organização:** é criada com o nome da pessoa (editável nas Definições); o nome da empresa e a província saíram do registo.
+- **Contas antigas (só e-mail):** ainda entram — o ecrã tem a ligação discreta "Conta antiga com e-mail? Entrar com o e-mail." e a API aceita um e-mail no mesmo campo. `/api/auth/forgot` e `/reset` ficam no servidor para links já enviados, mas saíram do ecrã.
+- **Recuperação com telefone + BI (`POST /api/auth/recover`):**
+  - ⚠️ **Risco aceite pelo proprietário:** o número de BI aparece em documentos e outras pessoas podem sabê-lo, por isso é mais fraco do que um código por SMS.
+  - Atenuação: limites de 5 tentativas/hora por IP e 3/hora por número; erro genérico `dados_nao_conferem` (não diz se o número existe); as sessões antigas são terminadas; fica em `audit_logs` (`conta.recuperar_bi`).
+  - ⚠️ DEPENDÊNCIA EXTERNA (futuro): juntar um código por SMS quando houver fornecedor de SMS (tem custo).
+- **Limite de registos:** dados mal escritos são recusados antes de contar para o limite de 10 registos/hora por IP (não criam nada).
+- **Testes:** `tests/api.test.ts` (número estrangeiro, BI mal escrito, repetidos 409, login com/sem +258, conta antiga com e-mail, recuperar com BI certo/errado, convite por telefone, BI não legível pela `app_api`) e `tests/e2e/fluxo.cjs` (passos 02 e 02b: criar conta, entrar e recuperar no telemóvel).

@@ -41,10 +41,16 @@ async function call(method: string, path: string, s: Session = {}, body?: unknow
   const r = await dispatch({ method, path: p!, query: new URLSearchParams(qs ?? ''), headers, body, ip: '10.0.0.1' });
   return r as { status: number; json: any; headers?: Record<string, string>; raw?: unknown };
 }
-async function register(email: string, org: string): Promise<Session> {
-  const r = await call('POST', '/api/auth/register', {}, { email, password: 'segredo-123', fullName: 'Pessoa Teste', orgName: org });
+// Conta nova = nome + telemóvel de Moçambique + palavra-passe + BI (ADR-032). Para os testes A↔B abaixo, a organização recebe
+// um nome fixo e a conta um e-mail (como as contas antigas), para as consultas de verificação a identificarem.
+async function register(email: string, org: string, phone: string, bi: string): Promise<Session> {
+  const r = await call('POST', '/api/auth/register', {}, { fullName: 'Pessoa Teste', phone, password: 'segredo-123', bi });
   expect(r.status).toBe(201);
-  return { cookie: r.headers!['set-cookie']!.split(';')[0]! };
+  const s = { cookie: r.headers!['set-cookie']!.split(';')[0]! };
+  const me = await call('GET', '/api/auth/me', s);
+  await sys.query('update app_users set email = $1 where id = $2', [email, me.json.user.id]);
+  await sys.query('update organizations set name = $1 where id = $2', [org, me.json.orgs[0].id]);
+  return s;
 }
 
 let A: Session, B: Session;
@@ -79,8 +85,8 @@ beforeAll(async () => {
   ids.mid = await place('Vila Meio', 'town', 4, 36.0 + 0.02 * Math.sin(0.45 * Math.PI) + 0.0, -18.71, p2);
   ids.dest = await place('Cidade Destino', 'city', 5, 35.1, -19.5, p2);
 
-  A = await register('a@teste.mz', 'Transportes A');
-  B = await register('b@teste.mz', 'Transportes B');
+  A = await register('a@teste.mz', 'Transportes A', '84 000 0001', '110100000001A');
+  B = await register('b@teste.mz', 'Transportes B', '+258850000002', '110100000002B');
 });
 
 afterAll(async () => {
@@ -103,13 +109,73 @@ d('segurança base', () => {
     expect((await call('GET', '/api/vehicles')).status).toBe(401);
     expect((await call('GET', '/api/auth/me')).json.user).toBeNull();
   });
-  it('login com palavra-passe errada falha; certa funciona', async () => {
-    expect((await call('POST', '/api/auth/login', {}, { email: 'a@teste.mz', password: 'errada-123' })).status).toBe(401);
-    expect((await call('POST', '/api/auth/login', {}, { email: 'a@teste.mz', password: 'segredo-123' })).status).toBe(200);
+  it('criar conta: telefone tem de ser de Moçambique e o BI bem escrito', async () => {
+    const base = { fullName: 'X Y', password: 'segredo-123' };
+    for (const phone of ['+27821234567', '911234567', '84123', '+258 21 123 456']) {
+      const r = await call('POST', '/api/auth/register', {}, { ...base, phone, bi: '110100000009C' });
+      expect(r.status, phone).toBe(400); expect(r.json.error).toBe('telefone_invalido');
+    }
+    const r = await call('POST', '/api/auth/register', {}, { ...base, phone: '860000009', bi: '1234' });
+    expect(r.status).toBe(400); expect(r.json.error).toBe('bi_invalido');
+    const n = await sys.query(`select count(*)::int n from app_users where phone = '+258860000009'`);
+    expect(n.rows[0].n).toBe(0);
   });
-  it('e-mail duplicado é recusado', async () => {
-    const r = await call('POST', '/api/auth/register', {}, { email: 'a@teste.mz', password: 'segredo-123', fullName: 'X Y', orgName: 'Outra' });
-    expect(r.status).toBe(409);
+  it('telefone ou BI repetidos são recusados (409)', async () => {
+    const tel = await call('POST', '/api/auth/register', {}, { fullName: 'X Y', password: 'segredo-123', phone: '258840000001', bi: '110100000009C' });
+    expect(tel.status).toBe(409); expect(tel.json.error).toBe('telefone_existente');
+    const bi = await call('POST', '/api/auth/register', {}, { fullName: 'X Y', password: 'segredo-123', phone: '870000009', bi: '110100000001a' });
+    expect(bi.status).toBe(409); expect(bi.json.error).toBe('bi_existente');
+  });
+  it('a conta nova tem trial, é owner e o BI não é lido pela app_api', async () => {
+    const me = await call('GET', '/api/auth/me', A);
+    expect(me.json.user.phone).toBe('+258840000001');
+    expect(me.json.orgs[0].role).toBe('owner');
+    await expect(app.query('select bi_number from app_users limit 1')).rejects.toThrow(/permission/);
+  });
+  it('entrar: telefone (com ou sem +258) + palavra-passe; errada falha', async () => {
+    expect((await call('POST', '/api/auth/login', {}, { phone: '840000001', password: 'errada-123' })).status).toBe(401);
+    expect((await call('POST', '/api/auth/login', {}, { phone: '84 000 0001', password: 'segredo-123' })).status).toBe(200);
+    expect((await call('POST', '/api/auth/login', {}, { phone: '+258 84 000 0001', password: 'segredo-123' })).status).toBe(200);
+    expect((await call('POST', '/api/auth/login', {}, { phone: '+258 82 999 9999', password: 'segredo-123' })).status).toBe(401);
+    expect((await call('POST', '/api/auth/login', {}, { phone: '+44 7700 900123', password: 'segredo-123' })).status).toBe(400);
+  });
+  it('contas antigas com e-mail ainda entram (e-mail no mesmo campo)', async () => {
+    expect((await call('POST', '/api/auth/login', {}, { phone: 'A@teste.mz', password: 'segredo-123' })).status).toBe(200);
+    expect((await call('POST', '/api/auth/login', {}, { phone: 'a@teste.mz', password: 'errada-123' })).status).toBe(401);
+  });
+  it('recuperar a conta com telefone + BI: muda a palavra-passe, termina sessões antigas e fica em audit_logs', async () => {
+    const reg = await call('POST', '/api/auth/register', {}, { fullName: 'Rosa Recupera', phone: '870000003', password: 'antiga-123', bi: '110100000003C' });
+    expect(reg.status).toBe(201);
+    const old = { cookie: reg.headers!['set-cookie']!.split(';')[0]! };
+    const wrong = await call('POST', '/api/auth/recover', {}, { phone: '870000003', bi: '110100000001A', password: 'nova-1234' });
+    expect(wrong.status).toBe(400); expect(wrong.json.error).toBe('dados_nao_conferem');
+    const ghost = await call('POST', '/api/auth/recover', {}, { phone: '830000000', bi: '110100000003C', password: 'nova-1234' });
+    expect(ghost.json.error).toBe('dados_nao_conferem'); // não diz se o número existe
+    const okr = await call('POST', '/api/auth/recover', {}, { phone: '+258 87 000 0003', bi: '110100000003c', password: 'nova-1234' });
+    expect(okr.status).toBe(200);
+    expect((await call('GET', '/api/auth/me', { cookie: okr.headers!['set-cookie']!.split(';')[0]! })).json.user.fullName).toBe('Rosa Recupera');
+    expect((await call('GET', '/api/auth/me', old)).json.user).toBeNull(); // sessão antiga terminada
+    expect((await call('POST', '/api/auth/login', {}, { phone: '870000003', password: 'antiga-123' })).status).toBe(401);
+    expect((await call('POST', '/api/auth/login', {}, { phone: '870000003', password: 'nova-1234' })).status).toBe(200);
+    const a = await sys.query(`select count(*)::int n from audit_logs where action = 'conta.recuperar_bi'`);
+    expect(a.rows[0].n).toBe(1);
+  });
+  it('convite por telefone: só a conta com esse número o aceita', async () => {
+    const inv = await call('POST', '/api/org/invites', A, { phone: '82 000 0004', role: 'viewer' });
+    expect(inv.status).toBe(201);
+    const token = String(inv.json.link).split('#')[1];
+    const other = await call('POST', '/api/auth/login', {}, { phone: '870000003', password: 'nova-1234' });
+    const otherS = { cookie: other.headers!['set-cookie']!.split(';')[0]! };
+    expect((await call('POST', '/api/invites/accept', otherS, { token })).status).toBe(400);
+    const c = await call('POST', '/api/auth/register', {}, { fullName: 'Carlos Convidado', phone: '820000004', password: 'segredo-123', bi: '110100000004D' });
+    const cS = { cookie: c.headers!['set-cookie']!.split(';')[0]! };
+    expect((await call('POST', '/api/invites/accept', cS, { token })).status).toBe(200);
+    const orgs = (await call('GET', '/api/auth/me', cS)).json.orgs as { name: string; role: string }[];
+    expect(orgs.find((o) => o.name === 'Transportes A')?.role).toBe('viewer');
+    expect((await call('POST', '/api/org/invites', A, { phone: '+351912345678', role: 'viewer' })).json.error).toBe('telefone_invalido');
+    // tirar o membro de teste para não mexer nos testes A↔B seguintes
+    const orgA = (await sys.query(`select id from organizations where name = 'Transportes A'`)).rows[0].id;
+    await sys.query(`delete from organization_members where organization_id = $1 and role = 'viewer'`, [orgA]);
   });
 });
 

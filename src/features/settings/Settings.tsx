@@ -5,7 +5,7 @@ import { api, errorMessage, fileToUpload } from '@/lib/api/client';
 import { t } from '@/i18n/pt-MZ';
 import { Badge, Button, Card, Field, Input, PageHeader, QueryState, Select } from '@/components/ui';
 import { useRole } from '@/app/session';
-import { formatDateTime, formatNumber } from '@/lib/format';
+import { formatDateTime, formatNumber, toMzMobile } from '@/lib/format';
 import { MapView } from '@/lib/map/MapView';
 import type { LngLat } from '@/lib/map/types';
 
@@ -18,7 +18,7 @@ export default function Settings() {
   const places = useQuery({ queryKey: ['private-places'], queryFn: () => api<any[]>('/api/places/private') });
   const geo = useQuery({ queryKey: ['places-status'], queryFn: () => api<any>('/api/places/status') });
   const [form, setForm] = useState<Record<string, any>>({});
-  const [inv, setInv] = useState({ email: '', role: 'dispatcher' });
+  const [inv, setInv] = useState({ phone: '', role: 'dispatcher' });
   const [invLink, setInvLink] = useState<string | null>(null);
   const [pl, setPl] = useState<{ name: string; kind: string; at: LngLat | null }>({ name: '', kind: 'warehouse', at: null });
   useEffect(() => { if (org.data) setForm({ name: org.data.org.name, public_name: org.data.org.public_name ?? '', ...org.data.org.settings }); }, [org.data]);
@@ -29,7 +29,7 @@ export default function Settings() {
     const settings = Object.fromEntries(Object.keys(s).map((k) => [k, Array.isArray(s[k]) ? String(form[k]).split(/[,/ ]+/).filter(Boolean).map(Number) : Number(form[k])]));
     return api('/api/org', { method: 'PATCH', body: { name: form.name, public_name: form.public_name || null, settings, ...(logo_file_id ? { logo_file_id } : {}) } });
   })(), onSuccess: inval });
-  const invite = useMutation({ mutationFn: () => api<{ link: string }>('/api/org/invites', { body: inv }), onSuccess: (r) => { setInvLink(r.link); inval(); } });
+  const invite = useMutation({ mutationFn: () => api<{ link: string }>('/api/org/invites', { body: { role: inv.role, phone: toMzMobile(inv.phone) ?? inv.phone } }), onSuccess: (r) => { setInvLink(r.link); inval(); } });
   const role = useMutation({ mutationFn: (v: { id: string; role: string }) => api(`/api/org/members/${v.id}`, { method: 'PATCH', body: { role: v.role } }), onSuccess: inval, onError: (e) => alert(errorMessage(e)) });
   const remove = useMutation({ mutationFn: (id: string) => api(`/api/org/members/${id}`, { method: 'DELETE' }), onSuccess: inval, onError: (e) => alert(errorMessage(e)) });
   const addPlace = useMutation({ mutationFn: () => api('/api/places', { body: { name: pl.name, kind: pl.kind, lng: pl.at![0], lat: pl.at![1] } }), onSuccess: () => { setPl({ name: '', kind: 'warehouse', at: null }); inval(); } });
@@ -62,15 +62,16 @@ export default function Settings() {
               <QueryState q={members}>{(m) => (
                 <>
                   <ul className="divide-y divide-border">{m.members.map((x: any) => (
-                    <li key={x.id} className="flex flex-wrap items-center gap-2 py-2 text-sm"><span className="flex-1">{x.full_name}<br /><span className="text-muted">{x.email}</span></span>
+                    <li key={x.id} className="flex flex-wrap items-center gap-2 py-2 text-sm"><span className="flex-1">{x.full_name}<br /><span className="text-muted">{x.phone ?? x.email}</span></span>
                       {canAdmin ? <Select className="w-48" value={x.role} onChange={(e) => role.mutate({ id: x.id, role: e.target.value })}>{Object.entries(t.roles).filter(([k]) => k !== 'owner' || isOwner).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select> : <Badge>{t.roles[x.role as keyof typeof t.roles]}</Badge>}
                       {canAdmin && <button aria-label={t.settings.remove} onClick={() => confirm(t.settings.remove + '?') && remove.mutate(x.id)}><Trash2 className="h-4 w-4 text-muted" /></button>}</li>))}</ul>
                   {canAdmin && <div className="mt-4 space-y-2 border-t border-border pt-4"><p className="label">{t.settings.invite}</p>
-                    <div className="flex flex-wrap gap-2"><Input className="flex-1" type="email" placeholder={t.auth.email} value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} />
+                    <div className="flex flex-wrap gap-2"><Input className="flex-1" type="tel" inputMode="numeric" placeholder={`${t.auth.phoneNumber} (84 123 4567)`} value={inv.phone} onChange={(e) => setInv({ ...inv, phone: e.target.value })} />
                       <Select className="w-48" value={inv.role} onChange={(e) => setInv({ ...inv, role: e.target.value })}>{(['admin', 'dispatcher', 'viewer'] as const).map((k) => <option key={k} value={k}>{t.roles[k]}</option>)}</Select>
                       <Button onClick={() => invite.mutate()} loading={invite.isPending}>{t.settings.invite}</Button></div>
+                    {invite.isError && <p role="alert" className="text-xs text-danger">{errorMessage(invite.error)}</p>}
                     {invLink && <div className="rounded-lg bg-success-soft p-3 text-sm"><p className="mb-1">{t.settings.inviteHelp}</p><div className="flex gap-2"><code className="flex-1 break-all">{invLink}</code><Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(invLink)}><Copy className="h-4 w-4" /></Button></div></div>}
-                    {m.invites.length > 0 && <ul className="text-xs text-muted">{m.invites.map((i: any) => <li key={i.id}>{i.email} · {t.roles[i.role as keyof typeof t.roles]} · {formatDateTime(i.expires_at)}</li>)}</ul>}
+                    {m.invites.length > 0 && <ul className="text-xs text-muted">{m.invites.map((i: any) => <li key={i.id}>{i.phone ?? i.email} · {t.roles[i.role as keyof typeof t.roles]} · {formatDateTime(i.expires_at)}</li>)}</ul>}
                   </div>}
                 </>
               )}</QueryState>

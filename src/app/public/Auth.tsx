@@ -1,14 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import { forwardRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Truck } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Eye, EyeOff, Truck } from 'lucide-react';
 import { api, errorMessage } from '@/lib/api/client';
-import { Button, Field, Input, Select } from '@/components/ui';
+import { Button, Field, Input } from '@/components/ui';
 import { t } from '@/i18n/pt-MZ';
-import { toE164 } from '@/lib/format';
+import { isBi, normBi, toMzMobile } from '@/lib/format';
 import { useMe } from '../session';
 
 function Shell({ title, children }: { title: string; children: ReactNode }) {
@@ -21,44 +21,78 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
 }
 const Err = ({ msg }: { msg: string | null }) => (msg ? <p role="alert" className="mb-3 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{msg}</p> : null);
 
+/** Número de telefone de Moçambique: prefixo fixo 🇲🇿 +258 e 9 algarismos com teclado numérico. */
+const PhoneInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>((p, ref) => (
+  <div className="flex items-stretch overflow-hidden rounded-lg border border-border bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+    <span className="flex items-center gap-1 border-r border-border bg-slate-50 px-3 text-sm font-medium text-navy" aria-hidden="true"><span>🇲🇿</span>+258</span>
+    <input ref={ref} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="84 123 4567" maxLength={16}
+      className="w-full min-w-0 px-3 py-2 text-base text-navy placeholder:text-muted focus:outline-none sm:text-sm" {...p} />
+  </div>
+));
+/** Palavra-passe com botão mostrar/esconder. */
+const PasswordInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>((p, ref) => {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <Input ref={ref} type={show ? 'text' : 'password'} className="pr-11" {...p} />
+      <button type="button" onClick={() => setShow((v) => !v)} aria-label={show ? t.auth.hidePassword : t.auth.showPassword}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted hover:text-navy">
+        {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+});
+const phoneField = z.string().refine((v) => !!toMzMobile(v), t.validation.mzPhone);
+const biField = z.string().refine(isBi, t.validation.idNumber);
+
 export function Login() {
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const qc = useQueryClient();
   const [err, setErr] = useState<string | null>(null);
-  const f = useForm({ resolver: zodResolver(z.object({ email: z.string().email(t.validation.email), password: z.string().min(1, t.common.required) })) });
+  const [legacy, setLegacy] = useState(false); // contas antigas que só têm e-mail
+  const f = useForm({ resolver: zodResolver(z.object({
+    phone: legacy ? z.string().email(t.validation.email) : phoneField, password: z.string().min(1, t.common.required) })) });
   const submit = f.handleSubmit(async (v) => {
     setErr(null);
-    try { await api('/api/auth/login', { body: v }); await qc.invalidateQueries(); nav(sp.get('next') ?? '/app/dashboard'); }
-    catch (e) { setErr(errorMessage(e)); }
+    try {
+      await api('/api/auth/login', { body: { phone: legacy ? v.phone.trim() : toMzMobile(v.phone), password: v.password } });
+      await qc.invalidateQueries(); nav(sp.get('next') ?? '/app/dashboard');
+    } catch (e) { setErr(errorMessage(e)); }
   });
+  const e = f.formState.errors;
   return (
     <Shell title={t.auth.loginTitle}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Err msg={err} />
-        <Field label={t.auth.email} error={f.formState.errors.email?.message as string}><Input type="email" autoComplete="email" {...f.register('email')} /></Field>
-        <Field label={t.auth.password} error={f.formState.errors.password?.message as string}><Input type="password" autoComplete="current-password" {...f.register('password')} /></Field>
+        {legacy
+          ? <Field label={t.auth.email} error={e.phone?.message as string}><Input key="email" type="email" autoComplete="email" {...f.register('phone')} /></Field>
+          : <Field label={t.auth.phoneNumber} error={e.phone?.message as string}><PhoneInput key="tel" {...f.register('phone')} /></Field>}
+        <Field label={t.auth.password} error={e.password?.message as string}><PasswordInput autoComplete="current-password" {...f.register('password')} /></Field>
         <Button type="submit" className="w-full" loading={f.formState.isSubmitting}>{t.auth.login}</Button>
       </form>
-      <div className="mt-4 flex justify-between text-sm"><Link className="text-primary" to="/forgot-password">{t.auth.forgot}</Link><Link className="text-primary" to="/register">{t.auth.register}</Link></div>
+      <div className="mt-4 flex justify-between gap-3 text-sm"><Link className="text-primary" to="/forgot-password">{t.auth.forgot}</Link><Link className="text-primary" to="/register">{t.auth.register}</Link></div>
+      <button type="button" className="mt-4 text-xs text-muted underline" onClick={() => { setLegacy((v) => !v); f.reset({ phone: '', password: f.getValues('password') }); }}>
+        {legacy ? t.auth.usePhone : t.auth.legacyLogin}
+      </button>
     </Shell>
   );
 }
 
 const RegSchema = z.object({
-  fullName: z.string().min(2, t.validation.name), email: z.string().email(t.validation.email), password: z.string().min(8, t.validation.password),
-  orgName: z.string().min(2, t.validation.name), phone: z.string().optional().refine((v) => !v || toE164(v), t.validation.phone), province: z.string().optional(),
+  fullName: z.string().trim().min(2, t.validation.name), phone: phoneField, password: z.string().min(8, t.validation.password), bi: biField,
 });
 export function Register() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const [err, setErr] = useState<string | null>(null);
-  const provinces = useQuery({ queryKey: ['provinces'], queryFn: () => api<{ id: string; name: string }[]>('/api/geo/provinces') });
   const f = useForm<z.infer<typeof RegSchema>>({ resolver: zodResolver(RegSchema) });
   const submit = f.handleSubmit(async (v) => {
     setErr(null);
-    try { await api('/api/auth/register', { body: { ...v, phone: v.phone ? toE164(v.phone) : '' } }); await qc.invalidateQueries(); nav('/app/dashboard'); }
-    catch (e) { setErr(errorMessage(e)); }
+    try {
+      await api('/api/auth/register', { body: { fullName: v.fullName.trim(), phone: toMzMobile(v.phone), password: v.password, bi: normBi(v.bi) } });
+      await qc.invalidateQueries(); nav('/app/dashboard');
+    } catch (e) { setErr(errorMessage(e)); }
   });
   const e = f.formState.errors;
   return (
@@ -66,13 +100,9 @@ export function Register() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Err msg={err} />
         <Field label={t.auth.fullName} error={e.fullName?.message}><Input autoComplete="name" {...f.register('fullName')} /></Field>
-        <Field label={t.auth.email} error={e.email?.message}><Input type="email" autoComplete="email" {...f.register('email')} /></Field>
-        <Field label={t.auth.password} error={e.password?.message}><Input type="password" autoComplete="new-password" {...f.register('password')} /></Field>
-        <Field label={t.auth.orgName} error={e.orgName?.message}><Input {...f.register('orgName')} /></Field>
-        <Field label={`${t.auth.phone} (${t.common.optional})`} error={e.phone?.message}><Input type="tel" placeholder="+258 84 123 4567" {...f.register('phone')} /></Field>
-        {!!provinces.data?.length && (
-          <Field label={`${t.auth.province} (${t.common.optional})`}><Select {...f.register('province')}><option value="">—</option>{provinces.data.map((p) => <option key={p.id}>{p.name}</option>)}</Select></Field>
-        )}
+        <Field label={t.auth.phoneNumber} error={e.phone?.message}><PhoneInput {...f.register('phone')} /></Field>
+        <Field label={t.auth.createPassword} hint={e.password ? undefined : t.auth.passwordHint} error={e.password?.message}><PasswordInput autoComplete="new-password" {...f.register('password')} /></Field>
+        <Field label={t.auth.biNumber} hint={e.bi ? undefined : t.auth.biHint} error={e.bi?.message}><Input autoCapitalize="characters" autoComplete="off" placeholder="110100123456A" maxLength={16} className="uppercase" {...f.register('bi')} /></Field>
         <p className="text-xs text-muted">{t.legal.acceptRegister} <Link className="text-primary" to="/termos">{t.landing.terms}</Link>.</p>
         <Button type="submit" className="w-full" loading={f.formState.isSubmitting}>{t.auth.register}</Button>
       </form>
@@ -81,20 +111,31 @@ export function Register() {
   );
 }
 
+const RecoverSchema = z.object({ phone: phoneField, bi: biField, password: z.string().min(8, t.validation.password) });
+/** Esqueci-me da palavra-passe: telefone + BI da conta → nova palavra-passe e entra logo (ADR-032). */
 export function Forgot() {
-  const me = useMe();
-  const [done, setDone] = useState(false);
+  const nav = useNavigate();
+  const qc = useQueryClient();
   const [err, setErr] = useState<string | null>(null);
-  const f = useForm({ resolver: zodResolver(z.object({ email: z.string().email(t.validation.email) })) });
+  const f = useForm<z.infer<typeof RecoverSchema>>({ resolver: zodResolver(RecoverSchema) });
   const submit = f.handleSubmit(async (v) => {
-    try { await api('/api/auth/forgot', { body: v }); setDone(true); }
-    catch (e) { setErr((e as { status?: number }).status === 501 ? t.auth.forgotUnavailable : errorMessage(e)); }
+    setErr(null);
+    try {
+      await api('/api/auth/recover', { body: { phone: toMzMobile(v.phone), bi: normBi(v.bi), password: v.password } });
+      await qc.invalidateQueries(); nav('/app/dashboard');
+    } catch (e) { setErr(errorMessage(e)); }
   });
+  const e = f.formState.errors;
   return (
-    <Shell title={t.auth.forgotTitle}>
-      {me.data && !me.data.emailRecovery ? <p className="text-muted">{t.auth.forgotUnavailable}</p>
-        : done ? <p className="text-success-text">{t.auth.forgotSent}</p>
-        : <form onSubmit={submit} className="space-y-4"><Err msg={err} /><Field label={t.auth.email}><Input type="email" {...f.register('email')} /></Field><Button type="submit" className="w-full" loading={f.formState.isSubmitting}>{t.auth.forgotSend}</Button></form>}
+    <Shell title={t.auth.recoverTitle}>
+      <p className="mb-4 text-sm text-muted">{t.auth.recoverText}</p>
+      <form onSubmit={submit} className="space-y-4" noValidate>
+        <Err msg={err} />
+        <Field label={t.auth.phoneNumber} error={e.phone?.message}><PhoneInput {...f.register('phone')} /></Field>
+        <Field label={t.auth.biNumber} hint={e.bi ? undefined : t.auth.biHint} error={e.bi?.message}><Input autoCapitalize="characters" autoComplete="off" placeholder="110100123456A" maxLength={16} className="uppercase" {...f.register('bi')} /></Field>
+        <Field label={t.auth.newPassword} hint={e.password ? undefined : t.auth.passwordHint} error={e.password?.message}><PasswordInput autoComplete="new-password" {...f.register('password')} /></Field>
+        <Button type="submit" className="w-full" loading={f.formState.isSubmitting}>{t.auth.recoverGo}</Button>
+      </form>
       <p className="mt-4 text-sm"><Link to="/login" className="text-primary">{t.common.back}</Link></p>
     </Shell>
   );

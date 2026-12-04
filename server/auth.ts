@@ -7,7 +7,7 @@ import { sha256 } from './crypto.js';
 export const SESSION_COOKIE = 'if_session';
 export const SESSION_HOURS = 24 * 14;
 
-export type Member = { kind: 'member'; userId: string; orgId: string | null; role: string | null; isPlatformAdmin: boolean; fullName: string; email: string; tokenHash: string };
+export type Member = { kind: 'member'; userId: string; orgId: string | null; role: string | null; isPlatformAdmin: boolean; fullName: string; email: string | null; tokenHash: string };
 export type Driver = { kind: 'driver'; driverId: string; orgId: string; fullName: string; revokedAt: Date | null };
 
 export function sessionCookie(token: string, maxAgeS: number) {
