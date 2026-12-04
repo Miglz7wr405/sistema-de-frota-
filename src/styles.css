@@ -48,3 +48,11 @@
 @keyframes ck-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
 @keyframes ck-in { from { transform: scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes ck-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+/* troca de passo e linha de leitura sobre a fotografia do comprovativo enquanto o OCR corre */
+.ck-step { animation: ck-step .28s cubic-bezier(.2,.8,.2,1); }
+@keyframes ck-step { from { transform: translateX(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ck-scan { position: relative; overflow: hidden; }
+.ck-scan::after { content: ''; position: absolute; left: 0; right: 0; height: 36%; top: -36%;
+  background: linear-gradient(to bottom, transparent, rgba(23,105,232,.35) 85%, rgba(23,105,232,.9)); animation: ck-scan 1.3s ease-in-out infinite; }
+@keyframes ck-scan { to { top: 100%; } }
+@media (prefers-reduced-motion: reduce) { .ck-step, .ck-scan::after, .ck-sheet, .ck-pop { animation: none; } }

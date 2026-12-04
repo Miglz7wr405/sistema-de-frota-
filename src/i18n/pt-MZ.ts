@@ -79,6 +79,16 @@ export const t = {
     submit: (v: string) => `Ativar rastreio · ${v}`,
     honesty: 'Cada comprovativo é verificado (valor, número, hora, código e sinais de edição). Comprovativos falsos bloqueiam a conta.',
     required: 'É preciso pagar esta viagem antes de a iniciar.',
+    // checkout passo a passo
+    paid: 'Já transferi', paidHint: 'A seguir, envie a fotografia do SMS de confirmação.',
+    dial: (c: string) => `Marcar ${c}`, howTitle: 'Como transferir',
+    proofTitle: 'Envie o comprovativo', proofText: 'Uma fotografia do SMS de confirmação ou do ecrã da app.',
+    takePhoto2: 'Tirar fotografia', fromGallery: 'ou escolher uma imagem da galeria',
+    allGood: 'Tudo confere', allGoodSub: 'Código, valor, número e data lidos do comprovativo.',
+    someMissing: 'Confirme o código da transação', someMissingSub: 'Não conseguimos ler tudo na fotografia.',
+    details: 'Ver o que foi lido', back: 'Voltar', readFromReceipt: 'lido do comprovativo', optional: 'opcional',
+    trust: 'Cada comprovativo é verificado. Comprovativos falsos bloqueiam a conta.',
+    pendingTitle: 'Estamos a confirmar', closeNow: 'Fechar',
   },
   landing: {
     title: 'Saiba onde está cada camião. E deixe o seu cliente acompanhar a carga.',
