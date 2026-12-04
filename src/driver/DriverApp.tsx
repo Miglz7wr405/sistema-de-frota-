@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Hash, Mic, Navigation, Pause, Play, Volume2, VolumeX, Route, MapPin, Square } from 'lucide-react';
+import { InstallAppButton } from '@/components/InstallApp';
 import { t } from '@/i18n/pt-MZ';
 import { formatAgo, formatDuration, formatKm, formatTime } from '@/lib/format';
 import { speedTrend } from '@/features/tracking/RouteStrip';
@@ -63,6 +64,7 @@ function Login({ onToken }: { onToken: (t: string) => void }) {
         <Button size="lg" className="mt-4 w-full" disabled={pin.length < 4} loading={busy} onClick={submit}>{t.driverApp.enter}</Button>
         <p className="mt-3 text-xs text-muted">{t.driverApp.pinConsent}</p>
       </div>
+      <InstallAppButton variant="block" className="mt-4 border-white/20 bg-white/10 text-white hover:bg-white/20" />
     </div>
   );
 }

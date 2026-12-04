@@ -9,6 +9,7 @@ import { Login, Register, Forgot, Reset, Invite } from './public/Auth';
 import { AppLayout } from './AppLayout';
 import { Terms, NotFound } from './public/Legal';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { initInstallPrompt } from '@/lib/pwa/install';
 
 // Páginas da área privada carregadas sob pedido (a landing fica leve).
 const Dashboard = lazy(() => import('@/features/dashboard/Dashboard'));
@@ -33,6 +34,10 @@ const qc = new QueryClient({
   defaultOptions: { queries: { retry: (n, e) => n < 2 && (e as { status?: number }).status !== 401 && (e as { status?: number }).status !== 403 && (e as { status?: number }).status !== 404, refetchOnWindowFocus: true } },
 });
 
+// "Descarregar aplicativo": guarda o pedido de instalação do navegador desde o arranque e regista o service worker
+// do painel (o mesmo das notificações, scope /app/), para o Chrome considerar o painel instalável (public/app.webmanifest).
+initInstallPrompt();
+if ('serviceWorker' in navigator && !import.meta.env.DEV) navigator.serviceWorker.register('/push-sw.js', { scope: '/app/' }).catch(() => {});
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={qc}>

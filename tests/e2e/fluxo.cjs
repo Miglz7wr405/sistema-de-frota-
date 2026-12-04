@@ -40,6 +40,22 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
   });
   await step('03-dashboard-mapa', async () => {
     await page.getByRole('link', { name: 'Rastrear viagem' }).waitFor(); await page.waitForSelector('.maplibregl-canvas', { timeout: 15000 }); const bb = await page.locator('.maplibregl-canvas').first().boundingBox(); if (bb.height < 200) throw new Error('mapa com altura ' + bb.height); });
+  await step('03b-descarregar-aplicativo', async () => {
+    // "Descarregar aplicativo" sempre à vista no painel (barra lateral no computador, barra de cima no telemóvel);
+    // o painel tem manifest próprio e o Chrome não aponta erros de instalação
+    await page.locator('[data-testid=instalar-app]:visible').waitFor();
+    const m = await page.evaluate(async () => (await fetch('/app.webmanifest')).json());
+    if (m.start_url !== '/app/dashboard' || m.icons.length < 2) throw new Error('manifest do painel inválido');
+    const cdp = await ctx.newCDPSession(page); const e = await cdp.send('Page.getInstallabilityErrors'); await cdp.detach();
+    const mp = await (await browser.newContext({ viewport: { width: 400, height: 860 }, storageState: await ctx.storageState() })).newPage();
+    await mp.goto(B + '/app/dashboard'); await mp.locator('[data-testid=instalar-app]:visible').waitFor();
+    await mp.screenshot({ path: SHOT + '03b-descarregar-aplicativo-telemovel.png' });
+    await mp.locator('[data-testid=instalar-app]:visible').click(); // sem pedido do navegador (Chromium automático) → instruções
+    await mp.getByRole('dialog', { name: 'Descarregar aplicativo' }).waitFor();
+    await mp.screenshot({ path: SHOT + '03b-descarregar-aplicativo-ajuda.png' }); await mp.context().close();
+    await page.screenshot({ path: SHOT + '03b-descarregar-aplicativo.png' });
+    return `erros de instalação: ${JSON.stringify(e.installabilityErrors.map((x) => x.errorId))}`;
+  });
   await step('04-camiao', async () => {
     await page.goto(B + '/app/vehicles');
     await page.getByRole('button', { name: 'Adicionar camião' }).first().click();
@@ -141,6 +157,7 @@ const B = process.env.E2E_BASE ?? 'http://localhost:4173';
   await dstep('07-motorista-pin', async () => {
     await dp.goto(link.replace(/^https?:\/\/[^/]+/, B));
     await dp.getByLabel('Introduza o seu PIN').fill('4321');
+    await dp.getByTestId('instalar-app').waitFor(); // "Descarregar aplicativo" também na app do motorista
     if (process.env.E2E_VIDEO) await dp.screenshot({ path: SHOT + 'v-pin.png' });
     await dp.getByRole('button', { name: 'Entrar' }).click();
     // o consentimento está no ecrã do PIN: não há ecrã "Aceito"

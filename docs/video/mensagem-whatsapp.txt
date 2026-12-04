@@ -1,0 +1,20 @@
+Mensagem para enviar com o vídeo (WhatsApp, Facebook, Instagram)
+================================================================
+
+— Versão curta —
+
+🚛 *insightFrota* — o GPS do teu camião, no telemóvel.
+
+📍 Vês onde está cada camião, ao vivo
+⏱️ Sabes quanto falta para chegar
+🔔 Recebes alertas e controlas os custos
+📦 O teu cliente acompanha a carga com um código, sem criar conta
+
+Tu conduzes, tu rastreias.
+Cria a tua conta grátis e descarrega o aplicativo 👉 https://insightfrota.vercel.app
+
+
+— Versão muito curta —
+
+🚛 *insightFrota*: o GPS do teu camião no telemóvel. Vês onde está, quanto falta e o teu cliente acompanha a carga com um código.
+Tu conduzes, tu rastreias. Conta grátis 👉 https://insightfrota.vercel.app

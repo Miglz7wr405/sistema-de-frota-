@@ -8,6 +8,7 @@ import { t } from '@/i18n/pt-MZ';
 import { cn } from '@/lib/cn';
 import { Spinner, Select } from '@/components/ui';
 import { useMe } from './session';
+import { InstallAppButton } from '@/components/InstallApp';
 
 const NAV = [
   { to: '/app/dashboard', label: t.nav.dashboard, icon: Home },
@@ -61,6 +62,7 @@ export function AppLayout({ platform }: { platform?: boolean }) {
       ))}
       {me.data.user.isPlatformAdmin && <NavLink to="/platform" className="mt-2 flex items-center gap-3 rounded-lg px-3 py-2.5 text-slate-200 hover:bg-white/10"><Shield className="h-5 w-5" />{t.nav.platform}</NavLink>}
       <div className="mt-auto space-y-2 border-t border-white/10 pt-4">
+        <InstallAppButton variant="sidebar" />
         {me.data.orgs.length > 1 && (
           <Select aria-label={t.nav.switchOrg} value={me.data.activeOrgId ?? ''} onChange={(e) => switchOrg(e.target.value)} className="border-white/20 bg-white/10 text-white">
             {me.data.orgs.map((o) => <option key={o.id} value={o.id} className="text-navy">{o.name}</option>)}
@@ -79,7 +81,8 @@ export function AppLayout({ platform }: { platform?: boolean }) {
         <aside className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-navy">{sidebar}<button className="absolute right-3 top-4 text-white" onClick={() => setOpen(false)} aria-label={t.common.close}><X /></button></aside></div>}
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-white px-4 py-3 lg:hidden">
         <button onClick={() => setOpen(true)} aria-label={t.nav.more}><Menu className="h-6 w-6" /></button>
-        <span className="font-bold">insight<span className="text-primary">Frota</span></span>
+        <span className="ml-3 font-bold">insight<span className="text-primary">Frota</span></span>
+        <InstallAppButton variant="compact" className="ml-auto mr-3" />
         <NavLink to="/app/alerts" aria-label={t.nav.alerts} className="relative"><Bell className="h-6 w-6" />{(notif.data?.unread ?? 0) > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-danger" />}</NavLink>
       </header>
       <main className="mx-auto min-w-0 max-w-7xl overflow-x-clip px-4 pb-24 pt-5 sm:px-6 lg:pb-10 lg:pt-8"><Suspense fallback={<Spinner />}><Outlet /></Suspense></main>

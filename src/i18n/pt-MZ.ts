@@ -52,6 +52,13 @@ export const t = {
     alerts: 'Alertas', costs: 'Custos', reports: 'Relatórios', distances: 'Distâncias', settings: 'Definições', platform: 'Plataforma',
     more: 'Mais', logout: 'Sair', switchOrg: 'Mudar de organização', mainLabel: 'Principal', bottomLabel: 'Navegação inferior',
   },
+  install: {
+    button: 'Descarregar aplicativo', short: 'Descarregar',
+    ios1: 'Toque no botão Partilhar, em baixo no Safari.', ios2: 'Escolha "Adicionar ao ecrã principal" e confirme.',
+    other: 'Este navegador não instala sozinho. Abra este endereço no Chrome e toque em "Descarregar aplicativo" ou, no menu ⋮, em "Instalar aplicação".',
+    why: 'Fica com o ícone do insightFrota no ecrã, abre mais rápido e em ecrã inteiro. Não precisa da Play Store.',
+    ok: 'Percebi',
+  },
   checkout: {
     title: 'Ativar rastreio GPS', trip: 'Viagem', perTrip: 'Rastreio desta viagem', stepsLabel: 'Passos', steps: ['Pagar', 'Comprovativo', 'Ativação'],
     includes: ['Rastreio GPS em tempo real', 'Link e código para o cliente', 'Voz em cada distrito', 'Histórico da viagem'],
