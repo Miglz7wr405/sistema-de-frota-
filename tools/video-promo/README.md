@@ -49,7 +49,13 @@ Ordem, seguindo a voz palavra a palavra (tempos da transcrição Scribe, que cus
 7. **Final:** QR code.
 
 Tudo o que aparece são ecrãs e gravações reais (`bash scripts/promo-video.sh`). Foram cortados os "A carregar…" e os ecrãs vazios de transição. No mapa ao vivo e no painel usam-se capturas paradas, sem a velocidade do GPS simulado.
-- **Música (116 bpm) e efeitos:** `musica.py` com `BPM = 116.0` e `sfx.py`.
+- **Música (v5.2, a pedido do proprietário: "a instrumental deve ser boa"):**
+  - `python3 musica.py 80 musica.wav 16.3 71.1` faz um amapiano/afro-house a 112 bpm, composto por código, sem direitos de terceiros e sem créditos.
+  - Instrumentos: log drum, bombo 4/4, palmas, shaker com swing, piano elétrico FM a "bombear", e um gancho de pluck.
+  - A estrutura segue as cenas: intro calma, a batida entra no registo (16,3 s), pausa com riser e o drop no logotipo (71,1 s).
+  - A mistura é igual à da v5, com a música a `volume=0.5` e `ratio=4`.
+  - A versão anterior (marimba) continua no histórico do git.
+- **Efeitos:** `sfx.py`.
 - **Voz:** a narração em dois blocos (0,8 s e 45,5 s) com a voz real da app "Mopeia" no meio (43,3 s).
 - **Correções v5.1 (pedido do proprietário):**
   - o slogan passou a "Tu conduzes, tu rastreias.", na voz e no ecrã;
